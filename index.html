@@ -26,6 +26,15 @@
         <label>Estado <select id="estadoAviso">
           <option>Pendiente</option><option>En curso</option><option>Terminado</option><option>Cobrado</option>
         </select></label>
+        <label>Moneda <select id="moneda"><option>USD</option><option>EUR</option></select></label>
+        <label>Mano de obra <input id="manoObra" inputmode="decimal" placeholder="0"></label>
+        <h2>Materiales</h2>
+        <label>Material <input id="matNombre"></label>
+        <label>Cantidad <input id="matCantidad" inputmode="decimal" placeholder="1"></label>
+        <label>Precio de cada uno <input id="matPrecio" inputmode="decimal" placeholder="0"></label>
+        <button type="button" id="agregarMat">Añadir material</button>
+        <ul id="listaMat"></ul>
+        <p><strong id="total"></strong></p>
         <button class="principal">Guardar aviso</button>
         <button type="button" id="cancelarAviso" hidden>Cancelar edición</button>
       </form>
