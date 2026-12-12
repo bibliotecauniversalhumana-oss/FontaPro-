@@ -11,6 +11,29 @@
 <body>
   <header><h1>FontaPro</h1><span id="estado"></span></header>
   <main>
+    <nav>
+      <button type="button" id="verAvisos" class="activo">Avisos</button>
+      <button type="button" id="verClientes">Clientes</button>
+    </nav>
+
+    <section id="avisos">
+      <form id="formAviso">
+        <h2 id="tituloAviso">Nuevo aviso</h2>
+        <input type="hidden" id="avisoId">
+        <label>Cliente <select id="avisoCliente" required></select></label>
+        <label>Qué hay que hacer <input id="descripcion" required></label>
+        <label>Fecha <input id="fecha" type="date" required></label>
+        <label>Estado <select id="estadoAviso">
+          <option>Pendiente</option><option>En curso</option><option>Terminado</option><option>Cobrado</option>
+        </select></label>
+        <button class="principal">Guardar aviso</button>
+        <button type="button" id="cancelarAviso" hidden>Cancelar edición</button>
+      </form>
+      <h2>Avisos</h2>
+      <ul id="listaAvisos"></ul>
+    </section>
+
+    <section id="clientes" hidden>
     <form id="formulario">
       <h2 id="tituloForm">Nuevo cliente</h2>
       <input type="hidden" id="id">
@@ -25,6 +48,8 @@
     <input id="buscar" type="search" placeholder="Buscar por nombre o teléfono">
     <ul id="lista"></ul>
 
+    </section>
+
     <h2>Copia de seguridad</h2>
     <button id="exportar">Exportar copia</button>
     <label>Importar copia <input type="file" id="importar" accept=".json,application/json"></label>
@@ -32,5 +57,6 @@
   </main>
   <script src="db.js"></script>
   <script src="app.js"></script>
+  <script src="avisos.js"></script>
 </body>
 </html>

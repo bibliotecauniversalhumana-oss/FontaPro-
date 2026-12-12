@@ -1,10 +1,10 @@
 // Cambia el número (v2, v3...) cada vez que edites algún archivo
-const CACHE = 'fontapro-v1';
-const ARCHIVOS = ['./', './index.html', './styles.css', './db.js', './app.js',
+const CACHE = 'fontapro-v2';
+const ARCHIVOS = ['./', './index.html', './styles.css', './db.js', './app.js', './avisos.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()

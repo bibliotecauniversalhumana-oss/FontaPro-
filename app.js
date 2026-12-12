@@ -10,7 +10,7 @@ function crear(etiqueta, texto, alPulsar) {
 
 async function mostrarClientes() {
   const filtro = $('buscar').value.toLowerCase();
-  const clientes = (await leerClientes())
+  const clientes = (await leer('clientes'))
     .filter(c => (c.nombre + ' ' + c.telefono).toLowerCase().includes(filtro))
     .sort((a, b) => a.nombre.localeCompare(b.nombre));
   $('lista').replaceChildren(...clientes.map(tarjeta));
@@ -34,7 +34,8 @@ function tarjeta(c) {
     }),
     crear('button', 'Borrar', async () => {
       if (!confirm('¿Borrar a ' + c.nombre + '?')) return;
-      await borrarCliente(c.id);
+      if ((await leer('avisos')).some(a => a.clienteId === c.id)) return avisar('Este cliente tiene avisos. Bórralos primero.');
+      await borrar('clientes', c.id);
       limpiar();
       mostrarClientes();
     })
@@ -54,14 +55,15 @@ $('formulario').onsubmit = async e => {
   const nombre = $('nombre').value.trim();
   if (!nombre) return avisar('Escribe el nombre del cliente.');
   try {
-    await guardarCliente({
-      id: $('id').value || Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    await guardar('clientes', {
+      id: $('id').value || nuevoId(),
       nombre,
       telefono: $('telefono').value.trim(),
       direccion: $('direccion').value.trim()
     });
     limpiar();
     mostrarClientes();
+    mostrarAvisos();
   } catch (err) {
     avisar('No se pudo guardar. Revisa el espacio libre del teléfono.');
   }
@@ -71,7 +73,7 @@ $('cancelar').onclick = limpiar;
 $('buscar').oninput = mostrarClientes;
 
 $('exportar').onclick = async () => {
-  const datos = JSON.stringify({ app: 'FontaPro', clientes: await leerClientes() });
+  const datos = JSON.stringify({ app: 'FontaPro', clientes: await leer('clientes'), avisos: await leer('avisos') });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([datos], { type: 'application/json' }));
   a.download = 'fontapro-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -87,7 +89,9 @@ $('importar').onchange = async e => {
     const validos = datos.app === 'FontaPro' && Array.isArray(datos.clientes) &&
       datos.clientes.every(c => c.id && typeof c.nombre === 'string');
     if (!validos) throw new Error();
-    await guardarVarios(datos.clientes.map(c => ({ telefono: '', direccion: '', ...c })));
+    for (const c of datos.clientes) await guardar('clientes', { telefono: '', direccion: '', ...c });
+    for (const a of datos.avisos || []) await guardar('avisos', a);
+    await mostrarAvisos();
     await mostrarClientes();
     avisar('Copia importada: ' + datos.clientes.length + ' clientes.');
   } catch (err) {

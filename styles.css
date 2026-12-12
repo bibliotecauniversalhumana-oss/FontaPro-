@@ -13,3 +13,7 @@ ul { list-style:none; padding:0; }
 li { background:var(--tarjeta); border-left:4px solid var(--agua); padding:12px; margin-bottom:10px; }
 li p { margin:4px 0 10px; }
 li a { display:inline-block; margin-right:12px; color:var(--agua); }
+select { display:block; width:100%; margin-top:4px; padding:12px; font-size:16px; border:1px solid #9bb0ae; border-radius:8px; background:var(--tarjeta); }
+nav { display:flex; gap:8px; margin-top:16px; }
+nav button { flex:1; margin:0; }
+nav button.activo { background:var(--agua); color:#fff; }
