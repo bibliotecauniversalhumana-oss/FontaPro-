@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12494f">
+  <title>FontaPro</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header><h1>FontaPro</h1><span id="estado"></span></header>
+  <main>
+    <form id="formulario">
+      <h2 id="tituloForm">Nuevo cliente</h2>
+      <input type="hidden" id="id">
+      <label>Nombre <input id="nombre" required></label>
+      <label>Teléfono <input id="telefono" type="tel"></label>
+      <label>Dirección <input id="direccion"></label>
+      <button class="principal">Guardar cliente</button>
+      <button type="button" id="cancelar" hidden>Cancelar edición</button>
+    </form>
+
+    <h2>Clientes</h2>
+    <input id="buscar" type="search" placeholder="Buscar por nombre o teléfono">
+    <ul id="lista"></ul>
+
+    <h2>Copia de seguridad</h2>
+    <button id="exportar">Exportar copia</button>
+    <label>Importar copia <input type="file" id="importar" accept=".json,application/json"></label>
+    <p id="mensaje" role="status"></p>
+  </main>
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

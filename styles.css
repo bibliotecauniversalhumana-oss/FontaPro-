@@ -1,0 +1,15 @@
+:root { --fondo:#eef3f2; --tarjeta:#fff; --texto:#142322; --agua:#12494f; --cobre:#a4501f; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:system-ui,sans-serif; background:var(--fondo); color:var(--texto); }
+header { background:var(--agua); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:6px solid var(--cobre); }
+h1 { font-size:20px; margin:0; }
+h2 { font-size:17px; margin:24px 0 10px; }
+main { padding:0 16px 32px; max-width:600px; margin:auto; }
+label { display:block; margin-bottom:10px; }
+input { display:block; width:100%; margin-top:4px; padding:12px; font-size:16px; border:1px solid #9bb0ae; border-radius:8px; background:var(--tarjeta); }
+button { padding:12px 14px; font-size:16px; border:1px solid var(--agua); border-radius:8px; background:var(--tarjeta); color:var(--agua); margin:0 6px 8px 0; }
+button.principal { width:100%; background:var(--cobre); border-color:var(--cobre); color:#fff; }
+ul { list-style:none; padding:0; }
+li { background:var(--tarjeta); border-left:4px solid var(--agua); padding:12px; margin-bottom:10px; }
+li p { margin:4px 0 10px; }
+li a { display:inline-block; margin-right:12px; color:var(--agua); }
