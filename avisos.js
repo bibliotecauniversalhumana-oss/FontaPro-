@@ -1,5 +1,28 @@
 const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 let materiales = [];
+let pagos = [];
+const pagado = a => (a.pagos || []).reduce((s, p) => s + p.monto, 0);
+const falta = a => Math.max(0, Math.round((calcular(a) - pagado(a)) * 100) / 100);
+
+function pintarPagos() {
+  $('pagosHechos').textContent = pagos.length
+    ? pagos.map(p => p.fecha.split('-').reverse().join('/') + ': ' + dinero(p.monto, $('moneda').value)).join(' | ')
+    : 'Sin pagos anotados.';
+  $('borrarPagos').hidden = !pagos.length;
+}
+$('borrarPagos').onclick = () => {
+  if (confirm('¿Borrar los pagos anotados de este aviso?')) { pagos = []; pintarPagos(); }
+};
+
+function pintarResumen(avisos) {
+  const mes = hoy().slice(0, 7);
+  $('resumen').replaceChildren(...['USD', 'EUR'].map(moneda => {
+    const de = avisos.filter(a => (a.moneda || 'USD') === moneda);
+    const cobrado = de.flatMap(a => a.pagos || []).filter(p => p.fecha.startsWith(mes)).reduce((s, p) => s + p.monto, 0);
+    const deben = de.filter(a => a.estado === 'Terminado' || a.estado === 'Cobrado').reduce((s, a) => s + falta(a), 0);
+    return crear('li', 'Cobrado este mes: ' + dinero(cobrado, moneda) + '. Te deben: ' + dinero(deben, moneda));
+  }));
+}
 const numero = v => Math.max(0, parseFloat(String(v).replace(',', '.')) || 0);
 const calcular = a => numero(a.manoObra) + (a.materiales || []).reduce((s, m) => s + m.cantidad * m.precio, 0);
 const dinero = (n, moneda) => n.toFixed(2) + ' ' + (moneda || 'USD');
@@ -34,6 +57,8 @@ function enviarWhatsApp(a, c) {
     'Mano de obra: ' + dinero(numero(a.manoObra), a.moneda),
     ...(a.materiales || []).map(m => m.cantidad + ' x ' + m.nombre + ': ' + dinero(m.cantidad * m.precio, a.moneda)),
     'TOTAL: ' + dinero(calcular(a), a.moneda),
+    'Pagado: ' + dinero(pagado(a), a.moneda),
+    'Falta: ' + dinero(falta(a), a.moneda),
     'Documento de trabajo. No sustituye a la factura legal.'].join('\n');
   location.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto);
 }
@@ -50,6 +75,7 @@ async function mostrarAvisos() {
 
   const avisos = (await leer('avisos')).sort((a, b) =>
     ORDEN.indexOf(a.estado) - ORDEN.indexOf(b.estado) || a.fecha.localeCompare(b.fecha));
+  pintarResumen(avisos);
 
   $('listaAvisos').replaceChildren(...avisos.map(a => {
     const c = clientes.find(x => x.id === a.clienteId) || { nombre: 'Cliente desconocido' };
@@ -57,8 +83,10 @@ async function mostrarAvisos() {
     li.append(
       crear('strong', c.nombre),
       crear('p', a.descripcion),
-      crear('p', a.fecha.split('-').reverse().join('/') + ' - ' + a.estado),
+      crear('p', a.fecha.split('-').reverse().join('/') + ' - ' + a.estado +
+        (ORDEN.indexOf(a.estado) < 2 && a.fecha <= hoy() ? (a.fecha < hoy() ? ' - ATRASADO' : ' - HOY') : '')),
       crear('p', 'Total: ' + dinero(calcular(a), a.moneda)),
+      crear('p', 'Pagado: ' + dinero(pagado(a), a.moneda) + '. Falta: ' + dinero(falta(a), a.moneda)),
       crear('button', 'WhatsApp', () => enviarWhatsApp(a, c)),
       crear('button', 'Editar', () => {
         $('avisoId').value = a.id;
@@ -69,6 +97,9 @@ async function mostrarAvisos() {
         $('moneda').value = a.moneda || 'USD';
         $('manoObra').value = a.manoObra || '';
         materiales = (a.materiales || []).map(m => ({ ...m }));
+        pagos = [...(a.pagos || [])];
+        $('pago').value = '';
+        pintarPagos();
         pintarMateriales();
         $('tituloAviso').textContent = 'Editar aviso';
         $('cancelarAviso').hidden = false;
@@ -92,19 +123,28 @@ function limpiarAviso() {
   $('tituloAviso').textContent = 'Nuevo aviso';
   $('cancelarAviso').hidden = true;
   materiales = [];
+  pagos = [];
   pintarMateriales();
+  pintarPagos();
 }
 
 $('formAviso').onsubmit = async e => {
   e.preventDefault();
-  agregarMaterial();
+  const suelto = $('matNombre').value.trim();
+  if (suelto && confirm('¿Añadir también el material "' + suelto + '"?')) agregarMaterial();
+  const monto = numero($('pago').value);
+  if (monto) { pagos.push({ fecha: hoy(), monto }); $('pago').value = ''; }
+  let estado = $('estadoAviso').value;
+  const nuevo = { manoObra: $('manoObra').value, materiales, pagos };
+  if (estado === 'Terminado' && calcular(nuevo) > 0 && falta(nuevo) === 0) estado = 'Cobrado';
   try {
     await guardar('avisos', {
       id: $('avisoId').value || nuevoId(),
       clienteId: $('avisoCliente').value,
       descripcion: $('descripcion').value.trim(),
       fecha: $('fecha').value,
-      estado: $('estadoAviso').value,
+      estado,
+      pagos,
       moneda: $('moneda').value,
       manoObra: numero($('manoObra').value),
       materiales
