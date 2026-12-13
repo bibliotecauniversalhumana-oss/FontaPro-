@@ -1,5 +1,52 @@
 const hoy = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 let materiales = [];
+let fotos = {};
+
+// Reduce la foto para que ocupe poco
+function reducir(archivo) {
+  return new Promise((ok, mal) => {
+    const img = new Image();
+    const url = URL.createObjectURL(archivo);
+    img.onload = () => {
+      const escala = Math.min(1, 900 / Math.max(img.width, img.height));
+      const lienzo = document.createElement('canvas');
+      lienzo.width = Math.round(img.width * escala);
+      lienzo.height = Math.round(img.height * escala);
+      lienzo.getContext('2d').drawImage(img, 0, 0, lienzo.width, lienzo.height);
+      URL.revokeObjectURL(url);
+      ok(lienzo.toDataURL('image/jpeg', 0.65));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mal(); };
+    img.src = url;
+  });
+}
+
+function pintarFotos() {
+  $('vistaFotos').replaceChildren(...[['antes', 'Antes'], ['despues', 'Después']]
+    .filter(([k]) => fotos[k])
+    .map(([k, titulo]) => {
+      const caja = document.createElement('figure');
+      caja.style.margin = '0 0 12px';
+      const img = document.createElement('img');
+      img.src = fotos[k];
+      img.alt = 'Foto de ' + titulo.toLowerCase();
+      img.style.width = '100%';
+      const quitar = crear('button', 'Quitar foto', () => { delete fotos[k]; pintarFotos(); });
+      quitar.type = 'button';
+      caja.append(crear('figcaption', titulo), img, quitar);
+      return caja;
+    }));
+}
+
+[['fotoAntes', 'antes'], ['fotoDespues', 'despues']].forEach(([id, k]) => {
+  $(id).onchange = async e => {
+    const archivo = e.target.files[0];
+    if (!archivo) return;
+    try { fotos[k] = await reducir(archivo); pintarFotos(); }
+    catch (err) { avisar('No se pudo leer esa foto.'); }
+    e.target.value = '';
+  };
+});
 let pagos = [];
 const pagado = a => (a.pagos || []).reduce((s, p) => s + p.monto, 0);
 const falta = a => Math.max(0, Math.round((calcular(a) - pagado(a)) * 100) / 100);
@@ -87,6 +134,7 @@ async function mostrarAvisos() {
         (ORDEN.indexOf(a.estado) < 2 && a.fecha <= hoy() ? (a.fecha < hoy() ? ' - ATRASADO' : ' - HOY') : '')),
       crear('p', 'Total: ' + dinero(calcular(a), a.moneda)),
       crear('p', 'Pagado: ' + dinero(pagado(a), a.moneda) + '. Falta: ' + dinero(falta(a), a.moneda)),
+      crear('p', a.fotos && Object.keys(a.fotos).length ? 'Fotos: ' + Object.keys(a.fotos).length + ' (toca Editar para verlas)' : ''),
       crear('button', 'WhatsApp', () => enviarWhatsApp(a, c)),
       crear('button', 'Editar', () => {
         $('avisoId').value = a.id;
@@ -98,6 +146,8 @@ async function mostrarAvisos() {
         $('manoObra').value = a.manoObra || '';
         materiales = (a.materiales || []).map(m => ({ ...m }));
         pagos = [...(a.pagos || [])];
+        fotos = { ...(a.fotos || {}) };
+        pintarFotos();
         $('pago').value = '';
         pintarPagos();
         pintarMateriales();
@@ -124,6 +174,8 @@ function limpiarAviso() {
   $('cancelarAviso').hidden = true;
   materiales = [];
   pagos = [];
+  fotos = {};
+  pintarFotos();
   pintarMateriales();
   pintarPagos();
 }
@@ -145,6 +197,7 @@ $('formAviso').onsubmit = async e => {
       fecha: $('fecha').value,
       estado,
       pagos,
+      fotos,
       moneda: $('moneda').value,
       manoObra: numero($('manoObra').value),
       materiales
