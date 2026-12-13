@@ -56,6 +56,7 @@ function pintarPagos() {
     ? pagos.map(p => p.fecha.split('-').reverse().join('/') + ': ' + dinero(p.monto, $('moneda').value)).join(' | ')
     : t("Sin pagos anotados.");
   $('borrarPagos').hidden = !pagos.length;
+  $('moneda').disabled = pagos.length > 0;
 }
 $('borrarPagos').onclick = () => {
   if (confirm('¿Borrar los pagos anotados de este aviso?')) { pagos = []; pintarPagos(); }
@@ -206,7 +207,7 @@ async function mostrarAvisos() {
         pintarPagos();
         pintarMateriales();
         $('tituloAviso').textContent = t("Editar aviso");
-        $('cancelarAviso').hidden = false;
+        abrirForm(true);
         scrollTo(0, 0);
       }),
       crear('button', t("Borrar"), async () => {
@@ -220,12 +221,19 @@ async function mostrarAvisos() {
   if (!avisos.length) $('listaAvisos').append(crear('li', t("Aún no hay avisos.")));
 }
 
+function abrirForm(abierto) {
+  $('formAviso').hidden = !abierto;
+  $('panel').hidden = $('abrirAviso').hidden = abierto;
+  scrollTo(0, 0);
+}
+$('abrirAviso').onclick = () => { limpiarAviso(); abrirForm(true); };
+
 function limpiarAviso() {
   $('formAviso').reset();
   $('avisoId').value = '';
   $('fecha').value = hoy();
   $('tituloAviso').textContent = t("Nuevo aviso");
-  $('cancelarAviso').hidden = true;
+  abrirForm(false);
   materiales = [];
   impuestosAviso = null;
   pagos = [];
@@ -236,8 +244,14 @@ function limpiarAviso() {
   pintarPagos();
 }
 
+let guardando = false;
 $('formAviso').onsubmit = async e => {
   e.preventDefault();
+  if (guardando) return;
+  guardando = true;
+  try { await guardarAviso(); } finally { guardando = false; }
+};
+async function guardarAviso() {
   const suelto = $('matNombre').value.trim();
   if (suelto && confirm('¿Añadir también el material "' + suelto + '"?')) agregarMaterial();
   const monto = numero($('pago').value);
@@ -249,6 +263,14 @@ $('formAviso').onsubmit = async e => {
   const previo = todos.find(a => a.id === $('avisoId').value);
   const recibo = previo && previo.recibo || Math.max(0, ...todos.map(a => a.recibo || 0)) + 1;
   if (estado === 'Terminado' && calcular(nuevo) > 0 && falta(nuevo) === 0) estado = 'Cobrado';
+  if (estado === 'Cobrado' && falta(nuevo) > 0) {
+    if (confirm(t('¿Anotar como pagado lo que falta?') + ' ' + dinero(falta(nuevo), $('moneda').value))) pagos.push({ fecha: hoy(), monto: falta(nuevo) });
+    else estado = 'Terminado';
+  }
+  if (previo && previo.firma && !firmaNueva && (calcular(previo) !== calcular(nuevo) || (previo.moneda || 'USD') !== $('moneda').value)) {
+    limpiarFirma();
+    avisar(t('El total cambió: se borró la firma. Pide al cliente que firme de nuevo.'));
+  }
   try {
     await guardar('avisos', {
       id: $('avisoId').value || nuevoId(),
@@ -271,9 +293,9 @@ $('formAviso').onsubmit = async e => {
     limpiarAviso();
     mostrarAvisos();
   } catch (err) {
-    avisar('No se pudo guardar el aviso.');
+    avisar(t('No se pudo guardar el aviso.'));
   }
-};
+}
 $('cancelarAviso').onclick = limpiarAviso;
 
 function ver(seccion) {

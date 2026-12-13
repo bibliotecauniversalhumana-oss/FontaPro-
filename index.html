@@ -11,13 +11,15 @@
 <body>
   <header><h1>FontaPro</h1><span id="estado"></span></header>
   <main>
+    <p id="recordar" hidden style="background:#fbe3c8;padding:12px">Hace más de una semana que no exportas tu copia. Toca "Exportar copia" al final de la pantalla.</p>
     <nav>
       <button type="button" id="verAvisos" class="activo">Avisos</button>
       <button type="button" id="verClientes">Clientes</button>
     </nav>
 
     <section id="avisos">
-      <form id="formAviso">
+      <button type="button" id="abrirAviso" class="principal" style="margin-top:16px">Nuevo aviso</button>
+      <form id="formAviso" hidden>
         <h2 id="tituloAviso">Nuevo aviso</h2>
         <input type="hidden" id="avisoId">
         <label>Cliente <select id="avisoCliente" required></select></label>
@@ -55,14 +57,16 @@
         <canvas id="firma" width="600" height="250" style="width:100%;background:#fff;border:1px solid #9bb0ae;touch-action:none"></canvas>
         <button type="button" id="borrarFirma">Borrar firma</button>
         <button class="principal">Guardar aviso</button>
-        <button type="button" id="cancelarAviso" hidden>Cancelar edición</button>
+        <button type="button" id="cancelarAviso">Volver sin guardar</button>
       </form>
+      <div id="panel">
       <h2>Revisiones por hacer</h2>
       <ul id="revisiones"></ul>
       <h2>Resumen de dinero</h2>
       <ul id="resumen"></ul>
       <h2>Avisos</h2>
       <ul id="listaAvisos"></ul>
+      </div>
     </section>
 
     <section id="clientes" hidden>

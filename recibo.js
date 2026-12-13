@@ -3,6 +3,7 @@ const lienzoFirma = $('firma');
 const lapiz = lienzoFirma.getContext('2d');
 let dibujando = false;
 let hayFirma = false;
+let firmaNueva = false;
 
 function punto(e) {
   const r = lienzoFirma.getBoundingClientRect();
@@ -21,12 +22,14 @@ lienzoFirma.onpointermove = e => {
   lapiz.lineTo(...punto(e));
   lapiz.stroke();
   hayFirma = true;
+  firmaNueva = true;
 };
 lienzoFirma.onpointerup = lienzoFirma.onpointercancel = () => { dibujando = false; };
 
 function limpiarFirma() {
   lapiz.clearRect(0, 0, lienzoFirma.width, lienzoFirma.height);
   hayFirma = false;
+  firmaNueva = false;
 }
 function ponerFirma(datos) {
   limpiarFirma();

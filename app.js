@@ -79,6 +79,8 @@ $('exportar').onclick = async () => {
   a.href = URL.createObjectURL(new Blob([datos], { type: 'application/json' }));
   a.download = 'fontapro-' + new Date().toISOString().slice(0, 10) + '.json';
   a.click();
+  try { localStorage.setItem('fontapro-copia', Date.now()); } catch (e) {}
+  $('recordar').hidden = true;
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
@@ -113,3 +115,5 @@ if ('serviceWorker' in navigator) {
     .then(() => $('estado').textContent = t("Lista sin conexión"))
     .catch(() => $('estado').textContent = t("Solo con conexión"));
 }
+
+leer('clientes').then(c => { $('recordar').hidden = !c.length || Date.now() - Number(ajuste('fontapro-copia')) < 7 * 86400000; });
