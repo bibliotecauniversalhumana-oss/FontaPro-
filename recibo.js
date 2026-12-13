@@ -58,7 +58,8 @@ async function crearRecibo(a, c) {
     'Trabajo: ' + a.descripcion, '', 'Mano de obra: ' + dinero(numero(a.manoObra), a.moneda),
     ...(a.materiales || []).map(m => m.cantidad + ' x ' + m.nombre + ': ' + dinero(m.cantidad * m.precio, a.moneda)),
     '', 'TOTAL: ' + dinero(calcular(a), a.moneda), 'Pagado: ' + dinero(pagado(a), a.moneda),
-    'Falta: ' + dinero(falta(a), a.moneda)];
+    'Falta: ' + dinero(falta(a), a.moneda),
+    ...(a.garantia ? ['Garantía hasta: ' + a.garantia.split('-').reverse().join('/')] : [])];
 
   const lienzo = document.createElement('canvas');
   const g = lienzo.getContext('2d');

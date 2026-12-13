@@ -46,12 +46,17 @@
         <label>Foto de antes <input type="file" id="fotoAntes" accept="image/*"></label>
         <label>Foto de después <input type="file" id="fotoDespues" accept="image/*"></label>
         <div id="vistaFotos"></div>
+        <h2>Garantía y revisión</h2>
+        <label>Garantía hasta <input id="garantia" type="date"></label>
+        <label>Recordar revisión el <input id="revision" type="date"></label>
         <h2>Firma del cliente</h2>
         <canvas id="firma" width="600" height="250" style="width:100%;background:#fff;border:1px solid #9bb0ae;touch-action:none"></canvas>
         <button type="button" id="borrarFirma">Borrar firma</button>
         <button class="principal">Guardar aviso</button>
         <button type="button" id="cancelarAviso" hidden>Cancelar edición</button>
       </form>
+      <h2>Revisiones por hacer</h2>
+      <ul id="revisiones"></ul>
       <h2>Resumen de dinero</h2>
       <ul id="resumen"></ul>
       <h2>Avisos</h2>

@@ -61,6 +61,36 @@ $('borrarPagos').onclick = () => {
   if (confirm('¿Borrar los pagos anotados de este aviso?')) { pagos = []; pintarPagos(); }
 };
 
+const fechaCorta = f => f.split('-').reverse().join('/');
+
+// Revisiones que tocan hoy, atrasadas o en los próximos 7 días
+function pintarRevisiones(avisos, clientes) {
+  const limite = new Date(Date.parse(hoy()) + 7 * 86400000).toISOString().slice(0, 10);
+  const lista = avisos.filter(a => a.revision && a.revision <= limite)
+    .sort((a, b) => a.revision.localeCompare(b.revision));
+  $('revisiones').replaceChildren(...lista.map(a => {
+    const c = clientes.find(x => x.id === a.clienteId) || { nombre: 'Cliente desconocido' };
+    const li = document.createElement('li');
+    li.append(
+      crear('strong', c.nombre),
+      crear('p', fechaCorta(a.revision) + ': ' + a.descripcion),
+      crear('button', 'Escribirle', () => {
+        let tel = (c.telefono || '').replace(/\D/g, '');
+        if (tel.length === 8) tel = '53' + tel;
+        const texto = 'Hola, ' + c.nombre + '. Le escribo para revisar el trabajo: ' + a.descripcion + '. ¿Qué día le viene bien?';
+        location.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto);
+      }),
+      crear('button', 'Ya está hecha', async () => {
+        if (!confirm('¿Quitar este recordatorio?')) return;
+        await guardar('avisos', { ...a, revision: '' });
+        limpiarAviso();
+        mostrarAvisos();
+      }));
+    return li;
+  }));
+  if (!lista.length) $('revisiones').append(crear('li', 'No hay revisiones para estos días.'));
+}
+
 function pintarResumen(avisos) {
   const mes = hoy().slice(0, 7);
   $('resumen').replaceChildren(...['USD', 'EUR'].map(moneda => {
@@ -123,6 +153,7 @@ async function mostrarAvisos() {
   const avisos = (await leer('avisos')).sort((a, b) =>
     ORDEN.indexOf(a.estado) - ORDEN.indexOf(b.estado) || a.fecha.localeCompare(b.fecha));
   pintarResumen(avisos);
+  pintarRevisiones(avisos, clientes);
 
   $('listaAvisos').replaceChildren(...avisos.map(a => {
     const c = clientes.find(x => x.id === a.clienteId) || { nombre: 'Cliente desconocido' };
@@ -135,6 +166,7 @@ async function mostrarAvisos() {
       crear('p', 'Total: ' + dinero(calcular(a), a.moneda)),
       crear('p', 'Pagado: ' + dinero(pagado(a), a.moneda) + '. Falta: ' + dinero(falta(a), a.moneda)),
       crear('p', a.fotos && Object.keys(a.fotos).length ? 'Fotos: ' + Object.keys(a.fotos).length + ' (toca Editar para verlas)' : ''),
+      crear('p', a.garantia ? (a.garantia >= hoy() ? 'En garantía hasta ' : 'Garantía vencida el ') + fechaCorta(a.garantia) : ''),
       crear('button', 'Recibo', () => crearRecibo(a, c).catch(() => avisar('No se pudo crear el recibo.'))),
       crear('button', 'WhatsApp', () => enviarWhatsApp(a, c)),
       crear('button', 'Editar', () => {
@@ -149,6 +181,8 @@ async function mostrarAvisos() {
         pagos = [...(a.pagos || [])];
         fotos = { ...(a.fotos || {}) };
         ponerFirma(a.firma);
+        $('garantia').value = a.garantia || '';
+        $('revision').value = a.revision || '';
         pintarFotos();
         $('pago').value = '';
         pintarPagos();
@@ -200,6 +234,8 @@ $('formAviso').onsubmit = async e => {
       fecha: $('fecha').value,
       estado,
       pagos,
+      garantia: $('garantia').value,
+      revision: $('revision').value,
       firma: tomarFirma(),
       fotos,
       moneda: $('moneda').value,
