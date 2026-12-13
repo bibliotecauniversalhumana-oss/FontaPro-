@@ -46,6 +46,9 @@
         <label>Foto de antes <input type="file" id="fotoAntes" accept="image/*"></label>
         <label>Foto de después <input type="file" id="fotoDespues" accept="image/*"></label>
         <div id="vistaFotos"></div>
+        <h2>Firma del cliente</h2>
+        <canvas id="firma" width="600" height="250" style="width:100%;background:#fff;border:1px solid #9bb0ae;touch-action:none"></canvas>
+        <button type="button" id="borrarFirma">Borrar firma</button>
         <button class="principal">Guardar aviso</button>
         <button type="button" id="cancelarAviso" hidden>Cancelar edición</button>
       </form>
@@ -73,12 +76,14 @@
     </section>
 
     <h2>Copia de seguridad</h2>
+    <button id="misDatos">Mis datos para el recibo</button>
     <button id="exportar">Exportar copia</button>
     <label>Importar copia <input type="file" id="importar" accept=".json,application/json"></label>
     <p id="mensaje" role="status"></p>
   </main>
   <script src="db.js"></script>
   <script src="app.js"></script>
+  <script src="recibo.js"></script>
   <script src="avisos.js"></script>
   <script src="precios.js"></script>
 </body>

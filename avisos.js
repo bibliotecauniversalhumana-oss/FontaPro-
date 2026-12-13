@@ -135,6 +135,7 @@ async function mostrarAvisos() {
       crear('p', 'Total: ' + dinero(calcular(a), a.moneda)),
       crear('p', 'Pagado: ' + dinero(pagado(a), a.moneda) + '. Falta: ' + dinero(falta(a), a.moneda)),
       crear('p', a.fotos && Object.keys(a.fotos).length ? 'Fotos: ' + Object.keys(a.fotos).length + ' (toca Editar para verlas)' : ''),
+      crear('button', 'Recibo', () => crearRecibo(a, c).catch(() => avisar('No se pudo crear el recibo.'))),
       crear('button', 'WhatsApp', () => enviarWhatsApp(a, c)),
       crear('button', 'Editar', () => {
         $('avisoId').value = a.id;
@@ -147,6 +148,7 @@ async function mostrarAvisos() {
         materiales = (a.materiales || []).map(m => ({ ...m }));
         pagos = [...(a.pagos || [])];
         fotos = { ...(a.fotos || {}) };
+        ponerFirma(a.firma);
         pintarFotos();
         $('pago').value = '';
         pintarPagos();
@@ -175,6 +177,7 @@ function limpiarAviso() {
   materiales = [];
   pagos = [];
   fotos = {};
+  limpiarFirma();
   pintarFotos();
   pintarMateriales();
   pintarPagos();
@@ -197,6 +200,7 @@ $('formAviso').onsubmit = async e => {
       fecha: $('fecha').value,
       estado,
       pagos,
+      firma: tomarFirma(),
       fotos,
       moneda: $('moneda').value,
       manoObra: numero($('manoObra').value),
