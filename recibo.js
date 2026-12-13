@@ -54,12 +54,12 @@ async function crearRecibo(a, c) {
   try { yo = localStorage.getItem('fontapro-yo') || ''; } catch (e) {}
   if (!yo) yo = pedirMisDatos();
 
-  const lineas = [yo, 'Fecha: ' + a.fecha.split('-').reverse().join('/'), 'Cliente: ' + c.nombre,
-    'Trabajo: ' + a.descripcion, '', 'Mano de obra: ' + dinero(numero(a.manoObra), a.moneda),
+  const lineas = [yo, t("Fecha: ") + a.fecha.split('-').reverse().join('/'), t("Cliente: ") + c.nombre,
+    t("Trabajo: ") + a.descripcion, '', t("Mano de obra: ") + dinero(numero(a.manoObra), a.moneda),
     ...(a.materiales || []).map(m => m.cantidad + ' x ' + m.nombre + ': ' + dinero(m.cantidad * m.precio, a.moneda)),
-    '', 'TOTAL: ' + dinero(calcular(a), a.moneda), 'Pagado: ' + dinero(pagado(a), a.moneda),
-    'Falta: ' + dinero(falta(a), a.moneda),
-    ...(a.garantia ? ['Garantía hasta: ' + a.garantia.split('-').reverse().join('/')] : [])];
+    '', t("TOTAL: ") + dinero(calcular(a), a.moneda), t("Pagado: ") + dinero(pagado(a), a.moneda),
+    t("Falta: ") + dinero(falta(a), a.moneda),
+    ...(a.garantia ? [t("Garantía hasta: ") + a.garantia.split('-').reverse().join('/')] : [])];
 
   const lienzo = document.createElement('canvas');
   const g = lienzo.getContext('2d');
@@ -83,7 +83,7 @@ async function crearRecibo(a, c) {
   g.fillRect(0, 0, 720, 100);
   g.fillStyle = '#fff';
   g.font = 'bold 40px sans-serif';
-  g.fillText('Recibo de trabajo', 30, 64);
+  g.fillText(t("Recibo de trabajo"), 30, 64);
   g.fillStyle = '#142322';
   g.font = '30px sans-serif';
   let y = 160;
@@ -92,12 +92,12 @@ async function crearRecibo(a, c) {
     const img = new Image();
     img.src = a.firma;
     await img.decode();
-    g.fillText('Firma del cliente:', 30, y + 10);
+    g.fillText(t("Firma del cliente:"), 30, y + 10);
     g.drawImage(img, 60, y + 30, 600, 250);
     y += 320;
   }
   g.font = '22px sans-serif';
-  g.fillText('Documento de trabajo. No sustituye a la factura legal.', 30, y + 30);
+  g.fillText(t("Documento de trabajo. No sustituye a la factura legal."), 30, y + 30);
 
   const blob = await new Promise(ok => lienzo.toBlob(ok, 'image/png'));
   const archivo = new File([blob], 'recibo-' + a.fecha + '.png', { type: 'image/png' });

@@ -22,7 +22,7 @@ function reducir(archivo) {
 }
 
 function pintarFotos() {
-  $('vistaFotos').replaceChildren(...[['antes', 'Antes'], ['despues', 'Después']]
+  $('vistaFotos').replaceChildren(...[['antes', t("Antes")], ['despues', t("Después")]]
     .filter(([k]) => fotos[k])
     .map(([k, titulo]) => {
       const caja = document.createElement('figure');
@@ -31,7 +31,7 @@ function pintarFotos() {
       img.src = fotos[k];
       img.alt = 'Foto de ' + titulo.toLowerCase();
       img.style.width = '100%';
-      const quitar = crear('button', 'Quitar foto', () => { delete fotos[k]; pintarFotos(); });
+      const quitar = crear('button', t("Quitar foto"), () => { delete fotos[k]; pintarFotos(); });
       quitar.type = 'button';
       caja.append(crear('figcaption', titulo), img, quitar);
       return caja;
@@ -54,7 +54,7 @@ const falta = a => Math.max(0, Math.round((calcular(a) - pagado(a)) * 100) / 100
 function pintarPagos() {
   $('pagosHechos').textContent = pagos.length
     ? pagos.map(p => p.fecha.split('-').reverse().join('/') + ': ' + dinero(p.monto, $('moneda').value)).join(' | ')
-    : 'Sin pagos anotados.';
+    : t("Sin pagos anotados.");
   $('borrarPagos').hidden = !pagos.length;
 }
 $('borrarPagos').onclick = () => {
@@ -69,18 +69,17 @@ function pintarRevisiones(avisos, clientes) {
   const lista = avisos.filter(a => a.revision && a.revision <= limite)
     .sort((a, b) => a.revision.localeCompare(b.revision));
   $('revisiones').replaceChildren(...lista.map(a => {
-    const c = clientes.find(x => x.id === a.clienteId) || { nombre: 'Cliente desconocido' };
+    const c = clientes.find(x => x.id === a.clienteId) || { nombre: t("Cliente desconocido") };
     const li = document.createElement('li');
     li.append(
       crear('strong', c.nombre),
       crear('p', fechaCorta(a.revision) + ': ' + a.descripcion),
-      crear('button', 'Escribirle', () => {
-        let tel = (c.telefono || '').replace(/\D/g, '');
-        if (tel.length === 8) tel = '53' + tel;
+      crear('button', t("Escribirle"), () => {
+        const tel = internacional(c.telefono);
         const texto = 'Hola, ' + c.nombre + '. Le escribo para revisar el trabajo: ' + a.descripcion + '. ¿Qué día le viene bien?';
         location.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto);
       }),
-      crear('button', 'Ya está hecha', async () => {
+      crear('button', t("Ya está hecha"), async () => {
         if (!confirm('¿Quitar este recordatorio?')) return;
         await guardar('avisos', { ...a, revision: '' });
         limpiarAviso();
@@ -88,7 +87,7 @@ function pintarRevisiones(avisos, clientes) {
       }));
     return li;
   }));
-  if (!lista.length) $('revisiones').append(crear('li', 'No hay revisiones para estos días.'));
+  if (!lista.length) $('revisiones').append(crear('li', t("No hay revisiones para estos días.")));
 }
 
 function pintarResumen(avisos) {
@@ -97,7 +96,7 @@ function pintarResumen(avisos) {
     const de = avisos.filter(a => (a.moneda || 'USD') === moneda);
     const cobrado = de.flatMap(a => a.pagos || []).filter(p => p.fecha.startsWith(mes)).reduce((s, p) => s + p.monto, 0);
     const deben = de.filter(a => a.estado === 'Terminado' || a.estado === 'Cobrado').reduce((s, a) => s + falta(a), 0);
-    return crear('li', 'Cobrado este mes: ' + dinero(cobrado, moneda) + '. Te deben: ' + dinero(deben, moneda));
+    return crear('li', t("Cobrado este mes: ") + dinero(cobrado, moneda) + t(". Te deben: ") + dinero(deben, moneda));
   }));
 }
 const numero = v => Math.max(0, parseFloat(String(v).replace(',', '.')) || 0);
@@ -109,11 +108,11 @@ function pintarMateriales() {
     const li = document.createElement('li');
     li.append(
       crear('p', m.cantidad + ' x ' + m.nombre + ' = ' + dinero(m.cantidad * m.precio, $('moneda').value)),
-      crear('button', 'Quitar', () => { materiales.splice(i, 1); pintarMateriales(); }));
+      crear('button', t("Quitar"), () => { materiales.splice(i, 1); pintarMateriales(); }));
     li.lastChild.type = 'button';
     return li;
   }));
-  $('total').textContent = 'Total: ' + dinero(calcular({ manoObra: $('manoObra').value, materiales }), $('moneda').value);
+  $('total').textContent = t("Total: ") + dinero(calcular({ manoObra: $('manoObra').value, materiales }), $('moneda').value);
 }
 
 function agregarMaterial() {
@@ -127,16 +126,15 @@ $('agregarMat').onclick = agregarMaterial;
 $('manoObra').oninput = $('moneda').onchange = pintarMateriales;
 
 function enviarWhatsApp(a, c) {
-  let tel = (c.telefono || '').replace(/\D/g, '');
-  if (tel.length === 8) tel = '53' + tel;
-  const texto = ['FontaPro', 'Cliente: ' + c.nombre, 'Trabajo: ' + a.descripcion,
-    'Fecha: ' + a.fecha.split('-').reverse().join('/'),
-    'Mano de obra: ' + dinero(numero(a.manoObra), a.moneda),
+  const tel = internacional(c.telefono);
+  const texto = ['FontaPro', t("Cliente: ") + c.nombre, t("Trabajo: ") + a.descripcion,
+    t("Fecha: ") + a.fecha.split('-').reverse().join('/'),
+    t("Mano de obra: ") + dinero(numero(a.manoObra), a.moneda),
     ...(a.materiales || []).map(m => m.cantidad + ' x ' + m.nombre + ': ' + dinero(m.cantidad * m.precio, a.moneda)),
-    'TOTAL: ' + dinero(calcular(a), a.moneda),
-    'Pagado: ' + dinero(pagado(a), a.moneda),
-    'Falta: ' + dinero(falta(a), a.moneda),
-    'Documento de trabajo. No sustituye a la factura legal.'].join('\n');
+    t("TOTAL: ") + dinero(calcular(a), a.moneda),
+    t("Pagado: ") + dinero(pagado(a), a.moneda),
+    t("Falta: ") + dinero(falta(a), a.moneda),
+    t("Documento de trabajo. No sustituye a la factura legal.")].join('\n');
   location.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto);
 }
 
@@ -146,7 +144,7 @@ async function mostrarAvisos() {
   const clientes = await leer('clientes');
   const elegido = $('avisoCliente').value;
   $('avisoCliente').replaceChildren(
-    new Option(clientes.length ? 'Elige un cliente' : 'Primero crea un cliente', ''),
+    new Option(clientes.length ? t("Elige un cliente") : t("Primero crea un cliente"), ''),
     ...clientes.sort((a, b) => a.nombre.localeCompare(b.nombre)).map(c => new Option(c.nombre, c.id)));
   $('avisoCliente').value = elegido;
 
@@ -156,20 +154,21 @@ async function mostrarAvisos() {
   pintarRevisiones(avisos, clientes);
 
   $('listaAvisos').replaceChildren(...avisos.map(a => {
-    const c = clientes.find(x => x.id === a.clienteId) || { nombre: 'Cliente desconocido' };
+    const c = clientes.find(x => x.id === a.clienteId) || { nombre: t("Cliente desconocido") };
     const li = document.createElement('li');
     li.append(
       crear('strong', c.nombre),
       crear('p', a.descripcion),
-      crear('p', a.fecha.split('-').reverse().join('/') + ' - ' + a.estado +
-        (ORDEN.indexOf(a.estado) < 2 && a.fecha <= hoy() ? (a.fecha < hoy() ? ' - ATRASADO' : ' - HOY') : '')),
-      crear('p', 'Total: ' + dinero(calcular(a), a.moneda)),
-      crear('p', 'Pagado: ' + dinero(pagado(a), a.moneda) + '. Falta: ' + dinero(falta(a), a.moneda)),
-      crear('p', a.fotos && Object.keys(a.fotos).length ? 'Fotos: ' + Object.keys(a.fotos).length + ' (toca Editar para verlas)' : ''),
-      crear('p', a.garantia ? (a.garantia >= hoy() ? 'En garantía hasta ' : 'Garantía vencida el ') + fechaCorta(a.garantia) : ''),
-      crear('button', 'Recibo', () => crearRecibo(a, c).catch(() => avisar('No se pudo crear el recibo.'))),
+      crear('p', a.fecha.split('-').reverse().join('/') + ' - ' + t(a.estado) +
+        (ORDEN.indexOf(a.estado) < 2 && a.fecha <= hoy() ? (a.fecha < hoy() ? t(" - ATRASADO") : t(" - HOY")) : '')),
+      crear('p', t("Total: ") + dinero(calcular(a), a.moneda)),
+      crear('p', t("Pagado: ") + dinero(pagado(a), a.moneda) + t(". Falta: ") + dinero(falta(a), a.moneda)),
+      crear('p', a.fotos && Object.keys(a.fotos).length ? t("Fotos: ") + Object.keys(a.fotos).length + t(" (toca Editar para verlas)") : ''),
+      crear('p', a.garantia ? (a.garantia >= hoy() ? t("En garantía hasta ") : t("Garantía vencida el ")) + fechaCorta(a.garantia) : ''),
+      crear('button', t("Recibo"), () => crearRecibo(a, c).catch(() => avisar('No se pudo crear el recibo.'))),
+      crear('button', t("Consultar IA"), () => consultarIA(a.descripcion)),
       crear('button', 'WhatsApp', () => enviarWhatsApp(a, c)),
-      crear('button', 'Editar', () => {
+      crear('button', t("Editar"), () => {
         $('avisoId').value = a.id;
         $('avisoCliente').value = a.clienteId;
         $('descripcion').value = a.descripcion;
@@ -187,26 +186,26 @@ async function mostrarAvisos() {
         $('pago').value = '';
         pintarPagos();
         pintarMateriales();
-        $('tituloAviso').textContent = 'Editar aviso';
+        $('tituloAviso').textContent = t("Editar aviso");
         $('cancelarAviso').hidden = false;
         scrollTo(0, 0);
       }),
-      crear('button', 'Borrar', async () => {
-        if (!confirm('¿Borrar este aviso?')) return;
+      crear('button', t("Borrar"), async () => {
+        if (!confirm(t("¿Borrar este aviso?"))) return;
         await borrar('avisos', a.id);
         limpiarAviso();
         mostrarAvisos();
       }));
     return li;
   }));
-  if (!avisos.length) $('listaAvisos').append(crear('li', 'Aún no hay avisos.'));
+  if (!avisos.length) $('listaAvisos').append(crear('li', t("Aún no hay avisos.")));
 }
 
 function limpiarAviso() {
   $('formAviso').reset();
   $('avisoId').value = '';
   $('fecha').value = hoy();
-  $('tituloAviso').textContent = 'Nuevo aviso';
+  $('tituloAviso').textContent = t("Nuevo aviso");
   $('cancelarAviso').hidden = true;
   materiales = [];
   pagos = [];

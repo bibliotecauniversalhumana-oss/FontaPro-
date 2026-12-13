@@ -15,7 +15,7 @@ const preciosDeMoneda = () => leerPrecios()
 function pintarPrecios() {
   const lista = preciosDeMoneda();
   $('elegirPrecio').replaceChildren(
-    new Option(lista.length ? 'Elige un material' : 'Tu lista está vacía', ''),
+    new Option(lista.length ? t("Elige un material") : t("Tu lista está vacía"), ''),
     ...lista.map(p => new Option(p.nombre + ' - ' + dinero(p.precio, p.moneda), p.nombre)));
 }
 

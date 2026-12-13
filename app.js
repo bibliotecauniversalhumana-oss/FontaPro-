@@ -14,27 +14,27 @@ async function mostrarClientes() {
     .filter(c => (c.nombre + ' ' + c.telefono).toLowerCase().includes(filtro))
     .sort((a, b) => a.nombre.localeCompare(b.nombre));
   $('lista').replaceChildren(...clientes.map(tarjeta));
-  if (!clientes.length) $('lista').append(crear('li', filtro ? 'Sin resultados.' : 'Aún no hay clientes. Guarda el primero arriba.'));
+  if (!clientes.length) $('lista').append(crear('li', filtro ? t("Sin resultados.") : t("Aún no hay clientes. Guarda el primero arriba.")));
 }
 
 function tarjeta(c) {
   const li = document.createElement('li');
   li.append(crear('strong', c.nombre), crear('p', [c.telefono, c.direccion].filter(Boolean).join(', ')));
   if (c.telefono) {
-    const a = crear('a', 'Llamar');
+    const a = crear('a', t("Llamar"));
     a.href = 'tel:' + c.telefono;
     li.append(a);
   }
   li.append(
-    crear('button', 'Editar', () => {
+    crear('button', t("Editar"), () => {
       ['id', 'nombre', 'telefono', 'direccion'].forEach(k => $(k).value = c[k]);
-      $('tituloForm').textContent = 'Editar cliente';
+      $('tituloForm').textContent = t("Editar cliente");
       $('cancelar').hidden = false;
       scrollTo(0, 0);
     }),
-    crear('button', 'Borrar', async () => {
-      if (!confirm('¿Borrar a ' + c.nombre + '?')) return;
-      if ((await leer('avisos')).some(a => a.clienteId === c.id)) return avisar('Este cliente tiene avisos. Bórralos primero.');
+    crear('button', t("Borrar"), async () => {
+      if (!confirm(t("¿Borrar a ") + c.nombre + '?')) return;
+      if ((await leer('avisos')).some(a => a.clienteId === c.id)) return avisar(t("Este cliente tiene avisos. Bórralos primero."));
       await borrar('clientes', c.id);
       limpiar();
       mostrarClientes();
@@ -46,7 +46,7 @@ function tarjeta(c) {
 function limpiar() {
   $('formulario').reset();
   $('id').value = '';
-  $('tituloForm').textContent = 'Nuevo cliente';
+  $('tituloForm').textContent = t("Nuevo cliente");
   $('cancelar').hidden = true;
 }
 
@@ -107,6 +107,6 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js')
     .then(() => navigator.serviceWorker.ready)
-    .then(() => $('estado').textContent = 'Lista sin conexión')
-    .catch(() => $('estado').textContent = 'Solo con conexión');
+    .then(() => $('estado').textContent = t("Lista sin conexión"))
+    .catch(() => $('estado').textContent = t("Solo con conexión"));
 }
