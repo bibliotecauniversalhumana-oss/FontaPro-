@@ -26,7 +26,7 @@
         <label>Estado <select id="estadoAviso">
           <option>Pendiente</option><option>En curso</option><option>Terminado</option><option>Cobrado</option>
         </select></label>
-        <label>Moneda <select id="moneda"><option>USD</option><option>EUR</option></select></label>
+        <label>Moneda <select id="moneda"><option>USD</option><option>EUR</option><option>CAD</option></select></label>
         <label>Mano de obra <input id="manoObra" inputmode="decimal" placeholder="0"></label>
         <h2>Materiales</h2>
         <label>Mi lista de precios <select id="elegirPrecio"></select></label>
@@ -37,6 +37,7 @@
         <button type="button" id="agregarMat">Añadir material</button>
         <button type="button" id="guardarPrecio">Guardar en mi lista</button>
         <ul id="listaMat"></ul>
+        <label><input type="checkbox" id="conImpuestos" style="display:inline;width:auto"> <span>Añadir impuestos</span></label>
         <p><strong id="total"></strong></p>
         <h2>Pagos</h2>
         <p id="pagosHechos"></p>
@@ -49,6 +50,7 @@
         <h2>Garantía y revisión</h2>
         <label>Garantía hasta <input id="garantia" type="date"></label>
         <label>Recordar revisión el <input id="revision" type="date"></label>
+        <label><input type="checkbox" id="acepta" style="display:inline;width:auto"> <span>El cliente acepta recibir recordatorios</span></label>
         <h2>Firma del cliente</h2>
         <canvas id="firma" width="600" height="250" style="width:100%;background:#fff;border:1px solid #9bb0ae;touch-action:none"></canvas>
         <button type="button" id="borrarFirma">Borrar firma</button>
@@ -84,8 +86,17 @@
     <button id="misDatos">Mis datos para el recibo</button>
     <button id="exportar">Exportar copia</button>
     <label>Importar copia <input type="file" id="importar" accept=".json,application/json"></label>
+    <h2>Ajustes</h2>
+    <label>Idioma <select id="idioma"><option value="es">Español</option><option value="en">English</option></select></label>
+    <label>Prefijo de país para WhatsApp (ej. 34, 44, 1) <input id="prefijo" inputmode="numeric"></label>
+    <label>Número fiscal (GST/HST, QST o IVA) <input id="registro"></label>
+    <label>Impuesto 1: nombre <input id="imp1n" placeholder="GST"></label>
+    <label>Impuesto 1: % <input id="imp1p" inputmode="decimal"></label>
+    <label>Impuesto 2: nombre <input id="imp2n" placeholder="QST"></label>
+    <label>Impuesto 2: % <input id="imp2p" inputmode="decimal"></label>
     <p id="mensaje" role="status"></p>
   </main>
+  <script src="idioma.js"></script>
   <script src="db.js"></script>
   <script src="app.js"></script>
   <script src="recibo.js"></script>

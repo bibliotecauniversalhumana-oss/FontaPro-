@@ -73,7 +73,8 @@ $('cancelar').onclick = limpiar;
 $('buscar').oninput = mostrarClientes;
 
 $('exportar').onclick = async () => {
-  const datos = JSON.stringify({ app: 'FontaPro', clientes: await leer('clientes'), avisos: await leer('avisos'), precios: leerPrecios() });
+  const datos = JSON.stringify({ app: 'FontaPro', clientes: await leer('clientes'), avisos: await leer('avisos'), precios: leerPrecios(),
+    ajustes: Object.fromEntries([...CAMPOS.map(c => 'fontapro-' + c), 'fontapro-yo'].map(k => [k, ajuste(k)])) });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([datos], { type: 'application/json' }));
   a.download = 'fontapro-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -92,6 +93,8 @@ $('importar').onchange = async e => {
     for (const c of datos.clientes) await guardar('clientes', { telefono: '', direccion: '', ...c });
     for (const a of datos.avisos || []) await guardar('avisos', a);
     if (Array.isArray(datos.precios) && datos.precios.length) escribirPrecios(datos.precios);
+    Object.entries(datos.ajustes || {}).forEach(([k, v]) => { if (k.startsWith('fontapro-') && v) localStorage.setItem(k, v); });
+    CAMPOS.forEach(c => $(c).value = ajuste('fontapro-' + c));
     await mostrarAvisos();
     await mostrarClientes();
     avisar('Copia importada: ' + datos.clientes.length + ' clientes.');

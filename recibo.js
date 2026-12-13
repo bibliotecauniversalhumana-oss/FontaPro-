@@ -54,10 +54,11 @@ async function crearRecibo(a, c) {
   try { yo = localStorage.getItem('fontapro-yo') || ''; } catch (e) {}
   if (!yo) yo = pedirMisDatos();
 
-  const lineas = [yo, t("Fecha: ") + a.fecha.split('-').reverse().join('/'), t("Cliente: ") + c.nombre,
+  const lineas = [yo, ...(ajuste('fontapro-registro') ? [t('Número fiscal: ') + ajuste('fontapro-registro')] : []),
+    ...(a.recibo ? [t('Recibo n.º ') + a.recibo] : []), t("Fecha: ") + a.fecha.split('-').reverse().join('/'), t("Cliente: ") + c.nombre,
     t("Trabajo: ") + a.descripcion, '', t("Mano de obra: ") + dinero(numero(a.manoObra), a.moneda),
     ...(a.materiales || []).map(m => m.cantidad + ' x ' + m.nombre + ': ' + dinero(m.cantidad * m.precio, a.moneda)),
-    '', t("TOTAL: ") + dinero(calcular(a), a.moneda), t("Pagado: ") + dinero(pagado(a), a.moneda),
+    '', ...textoImpuestos(a), t("TOTAL: ") + dinero(calcular(a), a.moneda), t("Pagado: ") + dinero(pagado(a), a.moneda),
     t("Falta: ") + dinero(falta(a), a.moneda),
     ...(a.garantia ? [t("Garantía hasta: ") + a.garantia.split('-').reverse().join('/')] : [])];
 

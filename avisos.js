@@ -75,9 +75,10 @@ function pintarRevisiones(avisos, clientes) {
       crear('strong', c.nombre),
       crear('p', fechaCorta(a.revision) + ': ' + a.descripcion),
       crear('button', t("Escribirle"), () => {
+        if (!a.acepta) return avisar(t('Sin permiso para recordatorios.'));
         const tel = internacional(c.telefono);
         const texto = 'Hola, ' + c.nombre + '. Le escribo para revisar el trabajo: ' + a.descripcion + '. ¿Qué día le viene bien?';
-        location.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto);
+        location.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto + ' ' + t('Si no desea más recordatorios, responda NO.'));
       }),
       crear('button', t("Ya está hecha"), async () => {
         if (!confirm('¿Quitar este recordatorio?')) return;
@@ -92,7 +93,7 @@ function pintarRevisiones(avisos, clientes) {
 
 function pintarResumen(avisos) {
   const mes = hoy().slice(0, 7);
-  $('resumen').replaceChildren(...['USD', 'EUR'].map(moneda => {
+  $('resumen').replaceChildren(...['USD', 'EUR', 'CAD'].map(moneda => {
     const de = avisos.filter(a => (a.moneda || 'USD') === moneda);
     const cobrado = de.flatMap(a => a.pagos || []).filter(p => p.fecha.startsWith(mes)).reduce((s, p) => s + p.monto, 0);
     const deben = de.filter(a => a.estado === 'Terminado' || a.estado === 'Cobrado').reduce((s, a) => s + falta(a), 0);
@@ -100,7 +101,19 @@ function pintarResumen(avisos) {
   }));
 }
 const numero = v => Math.max(0, parseFloat(String(v).replace(',', '.')) || 0);
-const calcular = a => numero(a.manoObra) + (a.materiales || []).reduce((s, m) => s + m.cantidad * m.precio, 0);
+const redondear = n => Math.round(n * 100) / 100;
+const subtotal = a => redondear(numero(a.manoObra) + (a.materiales || []).reduce((s, m) => s + m.cantidad * m.precio, 0));
+const lineasImpuesto = a => (a.impuestos || []).map(i => ({ ...i, monto: redondear(subtotal(a) * i.pct / 100) }));
+const calcular = a => redondear(subtotal(a) + lineasImpuesto(a).reduce((s, i) => s + i.monto, 0));
+const textoImpuestos = a => (a.impuestos || []).length ? [t('Subtotal: ') + dinero(subtotal(a), a.moneda),
+  ...lineasImpuesto(a).map(i => i.nombre + ' ' + i.pct + '%: ' + dinero(i.monto, a.moneda))] : [];
+let impuestosAviso = null;
+function impuestosActuales() {
+  if (!$('conImpuestos').checked) return [];
+  if (impuestosAviso && impuestosAviso.length) return impuestosAviso;
+  return [1, 2].map(n => ({ nombre: ajuste('fontapro-imp' + n + 'n') || 'Tax ' + n, pct: numero(ajuste('fontapro-imp' + n + 'p')) }))
+    .filter(i => i.pct);
+}
 const dinero = (n, moneda) => n.toFixed(2) + ' ' + (moneda || 'USD');
 
 function pintarMateriales() {
@@ -112,7 +125,7 @@ function pintarMateriales() {
     li.lastChild.type = 'button';
     return li;
   }));
-  $('total').textContent = t("Total: ") + dinero(calcular({ manoObra: $('manoObra').value, materiales }), $('moneda').value);
+  $('total').textContent = t("Total: ") + dinero(calcular({ manoObra: $('manoObra').value, materiales, impuestos: impuestosActuales() }), $('moneda').value);
 }
 
 function agregarMaterial() {
@@ -123,6 +136,7 @@ function agregarMaterial() {
   pintarMateriales();
 }
 $('agregarMat').onclick = agregarMaterial;
+$('conImpuestos').onchange = () => pintarMateriales();
 $('manoObra').oninput = $('moneda').onchange = pintarMateriales;
 
 function enviarWhatsApp(a, c) {
@@ -131,6 +145,7 @@ function enviarWhatsApp(a, c) {
     t("Fecha: ") + a.fecha.split('-').reverse().join('/'),
     t("Mano de obra: ") + dinero(numero(a.manoObra), a.moneda),
     ...(a.materiales || []).map(m => m.cantidad + ' x ' + m.nombre + ': ' + dinero(m.cantidad * m.precio, a.moneda)),
+    ...textoImpuestos(a),
     t("TOTAL: ") + dinero(calcular(a), a.moneda),
     t("Pagado: ") + dinero(pagado(a), a.moneda),
     t("Falta: ") + dinero(falta(a), a.moneda),
@@ -180,6 +195,10 @@ async function mostrarAvisos() {
         pagos = [...(a.pagos || [])];
         fotos = { ...(a.fotos || {}) };
         ponerFirma(a.firma);
+        $('acepta').checked = !!a.acepta;
+        impuestosAviso = a.impuestos || [];
+        $('conImpuestos').checked = impuestosAviso.length > 0;
+        pintarMateriales();
         $('garantia').value = a.garantia || '';
         $('revision').value = a.revision || '';
         pintarFotos();
@@ -208,6 +227,7 @@ function limpiarAviso() {
   $('tituloAviso').textContent = t("Nuevo aviso");
   $('cancelarAviso').hidden = true;
   materiales = [];
+  impuestosAviso = null;
   pagos = [];
   fotos = {};
   limpiarFirma();
@@ -223,7 +243,11 @@ $('formAviso').onsubmit = async e => {
   const monto = numero($('pago').value);
   if (monto) { pagos.push({ fecha: hoy(), monto }); $('pago').value = ''; }
   let estado = $('estadoAviso').value;
-  const nuevo = { manoObra: $('manoObra').value, materiales, pagos };
+  const impuestos = impuestosActuales();
+  const nuevo = { manoObra: $('manoObra').value, materiales, pagos, impuestos };
+  const todos = await leer('avisos');
+  const previo = todos.find(a => a.id === $('avisoId').value);
+  const recibo = previo && previo.recibo || Math.max(0, ...todos.map(a => a.recibo || 0)) + 1;
   if (estado === 'Terminado' && calcular(nuevo) > 0 && falta(nuevo) === 0) estado = 'Cobrado';
   try {
     await guardar('avisos', {
@@ -233,6 +257,9 @@ $('formAviso').onsubmit = async e => {
       fecha: $('fecha').value,
       estado,
       pagos,
+      impuestos,
+      recibo,
+      acepta: $('acepta').checked,
       garantia: $('garantia').value,
       revision: $('revision').value,
       firma: tomarFirma(),
