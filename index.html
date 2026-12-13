@@ -29,10 +29,13 @@
         <label>Moneda <select id="moneda"><option>USD</option><option>EUR</option></select></label>
         <label>Mano de obra <input id="manoObra" inputmode="decimal" placeholder="0"></label>
         <h2>Materiales</h2>
+        <label>Mi lista de precios <select id="elegirPrecio"></select></label>
+        <button type="button" id="quitarPrecio">Quitar de mi lista</button>
         <label>Material <input id="matNombre"></label>
         <label>Cantidad <input id="matCantidad" inputmode="decimal" placeholder="1"></label>
         <label>Precio de cada uno <input id="matPrecio" inputmode="decimal" placeholder="0"></label>
         <button type="button" id="agregarMat">Añadir material</button>
+        <button type="button" id="guardarPrecio">Guardar en mi lista</button>
         <ul id="listaMat"></ul>
         <p><strong id="total"></strong></p>
         <h2>Pagos</h2>
@@ -73,5 +76,6 @@
   <script src="db.js"></script>
   <script src="app.js"></script>
   <script src="avisos.js"></script>
+  <script src="precios.js"></script>
 </body>
 </html>

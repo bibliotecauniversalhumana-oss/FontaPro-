@@ -1,6 +1,6 @@
 // Cambia el número (v2, v3...) cada vez que edites algún archivo
-const CACHE = 'fontapro-v4';
-const ARCHIVOS = ['./', './index.html', './styles.css', './db.js', './app.js', './avisos.js',
+const CACHE = 'fontapro-v5';
+const ARCHIVOS = ['./', './index.html', './styles.css', './db.js', './app.js', './avisos.js', './precios.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

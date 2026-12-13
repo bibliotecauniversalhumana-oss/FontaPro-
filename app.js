@@ -73,7 +73,7 @@ $('cancelar').onclick = limpiar;
 $('buscar').oninput = mostrarClientes;
 
 $('exportar').onclick = async () => {
-  const datos = JSON.stringify({ app: 'FontaPro', clientes: await leer('clientes'), avisos: await leer('avisos') });
+  const datos = JSON.stringify({ app: 'FontaPro', clientes: await leer('clientes'), avisos: await leer('avisos'), precios: leerPrecios() });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([datos], { type: 'application/json' }));
   a.download = 'fontapro-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -91,6 +91,7 @@ $('importar').onchange = async e => {
     if (!validos) throw new Error();
     for (const c of datos.clientes) await guardar('clientes', { telefono: '', direccion: '', ...c });
     for (const a of datos.avisos || []) await guardar('avisos', a);
+    if (Array.isArray(datos.precios) && datos.precios.length) escribirPrecios(datos.precios);
     await mostrarAvisos();
     await mostrarClientes();
     avisar('Copia importada: ' + datos.clientes.length + ' clientes.');
