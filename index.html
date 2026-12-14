@@ -11,6 +11,7 @@
 <body>
   <header><h1>FontaPro</h1><span id="estado"></span></header>
   <main>
+    <p id="licAviso" hidden style="background:#fbe3c8;padding:12px"></p>
     <p id="recordar" hidden style="background:#fbe3c8;padding:12px">Hace más de una semana que no exportas tu copia. Toca "Exportar copia" al final de la pantalla.</p>
     <nav>
       <button type="button" id="verAvisos" class="activo">Avisos</button>
@@ -98,11 +99,18 @@
     <label>Impuesto 1: % <input id="imp1p" inputmode="decimal"></label>
     <label>Impuesto 2: nombre <input id="imp2n" placeholder="QST"></label>
     <label>Impuesto 2: % <input id="imp2p" inputmode="decimal"></label>
+    <h2>Suscripción</h2>
+    <p id="licEstado"></p>
+    <p id="licPago" style="white-space:pre-line;word-break:break-all"></p>
+    <button type="button" id="licEnviar">Pedir activación</button>
+    <label>Código de activación <input id="licCodigo"></label>
+    <button type="button" id="licActivar">Activar</button>
     <p id="mensaje" role="status"></p>
   </main>
   <script src="idioma.js"></script>
   <script src="db.js"></script>
   <script src="app.js"></script>
+  <script src="licencia.js"></script>
   <script src="recibo.js"></script>
   <script src="avisos.js"></script>
   <script src="precios.js"></script>
