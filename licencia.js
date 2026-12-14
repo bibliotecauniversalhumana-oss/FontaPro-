@@ -58,28 +58,28 @@ function pintarLicencia() {
   const l = estadoLicencia();
   const fecha = l.vence.split('-').reverse().join('/');
   $('licEstado').textContent = l.activa
-    ? (l.pagada ? (tri('Suscripción activa hasta ', 'Subscription active until ', "Abonnement actif jusqu’au ", "Assinatura ativa até ", "Subscrição ativa até ")) : (tri('Prueba gratis hasta ', 'Free trial until ', "Essai gratuit jusqu’au ", "Teste grátis até "))) + fecha
-    : (tri('Tu plazo venció el ' + fecha + '. Puedes ver y exportar tus datos; para crear nuevos, renueva.', 'Expired on ' + fecha + '. You can view and export your data; renew to create new records.', 'Expiré le ' + fecha + '. Vous pouvez consulter et exporter vos données ; renouvelez pour en créer de nouvelles.', 'Seu prazo venceu em ' + fecha + '. Você pode ver e exportar seus dados; para criar novos, renove.', 'O seu prazo expirou em ' + fecha + '. Pode ver e exportar os seus dados; para criar novos, renove.'));
+    ? (l.pagada ? (tri('Suscripción activa hasta ', 'Subscription active until ', "Abonnement actif jusqu’au ", "Assinatura ativa até ", "Subscrição ativa até ", "Abbonamento attivo fino al ")) : (tri('Prueba gratis hasta ', 'Free trial until ', "Essai gratuit jusqu’au ", "Teste grátis até ", undefined, "Prova gratuita fino al "))) + fecha
+    : (tri('Tu plazo venció el ' + fecha + '. Puedes ver y exportar tus datos; para crear nuevos, renueva.', 'Expired on ' + fecha + '. You can view and export your data; renew to create new records.', 'Expiré le ' + fecha + '. Vous pouvez consulter et exporter vos données ; renouvelez pour en créer de nouvelles.', 'Seu prazo venceu em ' + fecha + '. Você pode ver e exportar seus dados; para criar novos, renove.', 'O seu prazo expirou em ' + fecha + '. Pode ver e exportar os seus dados; para criar novos, renove.', 'Scaduto il ' + fecha + '. Puoi vedere ed esportare i tuoi dati; per crearne di nuovi, rinnova.'));
   $('licAviso').hidden = l.dias > 5;
   $('licAviso').textContent = $('licEstado').textContent;
-  $('licPago').textContent = [(tri('Precio: ', 'Price: ', "Prix : ", "Preço: ")) + tri(PAGO.precio, '3 USD / USDT per month, 30 per year', '3 USD / USDT par mois, 30 par an', '3 USD / USDT por mês, 30 por ano'), PAGO.usdt && 'USDT (TRC20): ' + PAGO.usdt,
-    PAGO.qvapay && 'QvaPay: ' + PAGO.qvapay, (tri('Tu código de equipo: ', 'Your device code: ', "Code de votre appareil : ", "Código do seu aparelho: ", "Código do seu equipamento: ")) + l.equipo].filter(Boolean).join('\n');
+  $('licPago').textContent = [(tri('Precio: ', 'Price: ', "Prix : ", "Preço: ", undefined, "Prezzo: ")) + tri(PAGO.precio, '3 USD / USDT per month, 30 per year', '3 USD / USDT par mois, 30 par an', '3 USD / USDT por mês, 30 por ano', undefined, '3 USD / USDT al mese, 30 all’anno'), PAGO.usdt && 'USDT (TRC20): ' + PAGO.usdt,
+    PAGO.qvapay && 'QvaPay: ' + PAGO.qvapay, (tri('Tu código de equipo: ', 'Your device code: ', "Code de votre appareil : ", "Código do seu aparelho: ", "Código do seu equipamento: ", "Codice del tuo dispositivo: ")) + l.equipo].filter(Boolean).join('\n');
 }
 
 $('licEnviar').onclick = () => {
   const l = estadoLicencia();
-  const texto = (tri('Quiero renovar FontaPro. Código: ', 'I want to renew FontaPro. Code: ', "Je veux renouveler FontaPro. Code : ", "Quero renovar o FontaPro. Código: ")) + l.equipo + (tri('. Vence: ', '. Expires: ', ". Expire le : ", ". Vence em: ", ". Expira em: ")) + l.vence;
+  const texto = (tri('Quiero renovar FontaPro. Código: ', 'I want to renew FontaPro. Code: ', "Je veux renouveler FontaPro. Code : ", "Quero renovar o FontaPro. Código: ", undefined, "Voglio rinnovare FontaPro. Codice: ")) + l.equipo + (tri('. Vence: ', '. Expires: ', ". Expire le : ", ". Vence em: ", ". Expira em: ", ". Scade il: ")) + l.vence;
   if (PAGO.whatsapp) location.href = 'https://wa.me/' + PAGO.whatsapp + '?text=' + encodeURIComponent(texto);
   else if (navigator.share) navigator.share({ text: texto }).catch(() => {});
   else prompt('', texto);
 };
 $('licActivar').onclick = () => {
   const codigo = $('licCodigo').value.replace(/\s/g, '');
-  if (!codigoValido(codigo, estadoLicencia().equipo)) return alert(tri('Código no válido.', 'Invalid code.', "Code non valide.", "Código inválido."));
+  if (!codigoValido(codigo, estadoLicencia().equipo)) return alert(tri('Código no válido.', 'Invalid code.', "Code non valide.", "Código inválido.", undefined, "Codice non valido."));
   try { localStorage.setItem('fontapro-lic-codigo', codigo); } catch (e) {}
   $('licCodigo').value = '';
   pintarLicencia();
-  alert(tri('¡Activado!', 'Activated!', "Activé !", "Ativado!"));
+  alert(tri('¡Activado!', 'Activated!', "Activé !", "Ativado!", undefined, "Attivato!"));
 };
 // Sin plazo solo se bloquea crear clientes y avisos nuevos
 document.addEventListener('submit', e => {
