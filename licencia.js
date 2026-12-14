@@ -1,5 +1,5 @@
 // Prueba de 30 días y activación por código
-const PAGO = { precio: '3 USD / USDT al mes, 30 al año', usdt: '', qvapay: '', whatsapp: '' };
+const PAGO = { precio: '3 USD / USDT al mes, 30 al año', usdt: 'TSDavfRZ87hKiRyTt8htByCMM3NiJ2vDmt', qvapay: 'https://qvapay.com/payme/emiliog0r5584', whatsapp: '5358546953' };
 const CLAVE = BigInt('0xc2e9502be5b92c1c1393f77323f8344dec070f0e396bc978fd5b911bfb7d77c4879d9b1cd9da9b2f642dc527b83adabf6a13c1962d780a3b630c51adb448f9449052ff952fddfc3f4f6bc1132c5cf389ccc2eee840c054565e22d6050dab39affd69ebcafc4536be387d801f19f09554a5d464f39e6ccd91d2bf79e1c9e73f639bb429385f120c66ebe80e1be733782d557b1863b981dc7d5ce0ffb4750135aec6c2ba3b736482d3dd75c3ad69097a35a0b77d617b09c8523d16d78e8bd165b1');
 function sha256(t) {
   const b = [...new TextEncoder().encode(t)], bits = b.length * 8;
