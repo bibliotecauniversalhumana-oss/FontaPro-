@@ -38,7 +38,6 @@ function codigoValido(codigo, equipo) {
   return potencia(BigInt('0x' + firma), 65537n, CLAVE) === sha256(equipo + '|' + fecha) ? fecha : '';
 }
 const diaDe = ms => new Date(ms - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-const es = IDIOMA === 'es';
 
 function estadoLicencia() {
   const leerL = k => ajuste('fontapro-lic-' + k);
@@ -59,28 +58,28 @@ function pintarLicencia() {
   const l = estadoLicencia();
   const fecha = l.vence.split('-').reverse().join('/');
   $('licEstado').textContent = l.activa
-    ? (l.pagada ? (es ? 'Suscripción activa hasta ' : 'Subscription active until ') : (es ? 'Prueba gratis hasta ' : 'Free trial until ')) + fecha
-    : (es ? 'Tu plazo venció el ' + fecha + '. Puedes ver y exportar tus datos; para crear nuevos, renueva.' : 'Expired on ' + fecha + '. You can view and export your data; renew to create new records.');
+    ? (l.pagada ? (tri('Suscripción activa hasta ', 'Subscription active until ', "Abonnement actif jusqu’au ")) : (tri('Prueba gratis hasta ', 'Free trial until ', "Essai gratuit jusqu’au "))) + fecha
+    : (tri('Tu plazo venció el ' + fecha + '. Puedes ver y exportar tus datos; para crear nuevos, renueva.', 'Expired on ' + fecha + '. You can view and export your data; renew to create new records.', 'Expiré le ' + fecha + '. Vous pouvez consulter et exporter vos données ; renouvelez pour en créer de nouvelles.'));
   $('licAviso').hidden = l.dias > 5;
   $('licAviso').textContent = $('licEstado').textContent;
-  $('licPago').textContent = [(es ? 'Precio: ' : 'Price: ') + PAGO.precio, PAGO.usdt && 'USDT (TRC20): ' + PAGO.usdt,
-    PAGO.qvapay && 'QvaPay: ' + PAGO.qvapay, (es ? 'Tu código de equipo: ' : 'Your device code: ') + l.equipo].filter(Boolean).join('\n');
+  $('licPago').textContent = [(tri('Precio: ', 'Price: ', "Prix : ")) + tri(PAGO.precio, '3 USD / USDT per month, 30 per year', '3 USD / USDT par mois, 30 par an'), PAGO.usdt && 'USDT (TRC20): ' + PAGO.usdt,
+    PAGO.qvapay && 'QvaPay: ' + PAGO.qvapay, (tri('Tu código de equipo: ', 'Your device code: ', "Code de votre appareil : ")) + l.equipo].filter(Boolean).join('\n');
 }
 
 $('licEnviar').onclick = () => {
   const l = estadoLicencia();
-  const texto = (es ? 'Quiero renovar FontaPro. Código: ' : 'I want to renew FontaPro. Code: ') + l.equipo + (es ? '. Vence: ' : '. Expires: ') + l.vence;
+  const texto = (tri('Quiero renovar FontaPro. Código: ', 'I want to renew FontaPro. Code: ', "Je veux renouveler FontaPro. Code : ")) + l.equipo + (tri('. Vence: ', '. Expires: ', ". Expire le : ")) + l.vence;
   if (PAGO.whatsapp) location.href = 'https://wa.me/' + PAGO.whatsapp + '?text=' + encodeURIComponent(texto);
   else if (navigator.share) navigator.share({ text: texto }).catch(() => {});
   else prompt('', texto);
 };
 $('licActivar').onclick = () => {
   const codigo = $('licCodigo').value.replace(/\s/g, '');
-  if (!codigoValido(codigo, estadoLicencia().equipo)) return alert(es ? 'Código no válido.' : 'Invalid code.');
+  if (!codigoValido(codigo, estadoLicencia().equipo)) return alert(tri('Código no válido.', 'Invalid code.', "Code non valide."));
   try { localStorage.setItem('fontapro-lic-codigo', codigo); } catch (e) {}
   $('licCodigo').value = '';
   pintarLicencia();
-  alert(es ? '¡Activado!' : 'Activated!');
+  alert(tri('¡Activado!', 'Activated!', "Activé !"));
 };
 // Sin plazo solo se bloquea crear clientes y avisos nuevos
 document.addEventListener('submit', e => {
