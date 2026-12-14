@@ -94,7 +94,7 @@ function pintarRevisiones(avisos, clientes) {
 
 function pintarResumen(avisos) {
   const mes = hoy().slice(0, 7);
-  $('resumen').replaceChildren(...['USD', 'EUR', 'CAD'].map(moneda => {
+  $('resumen').replaceChildren(...['USD', 'EUR', 'CAD', 'BRL'].map(moneda => {
     const de = avisos.filter(a => (a.moneda || 'USD') === moneda);
     const cobrado = de.flatMap(a => a.pagos || []).filter(p => p.fecha.startsWith(mes)).reduce((s, p) => s + p.monto, 0);
     const deben = de.filter(a => a.estado === 'Terminado' || a.estado === 'Cobrado').reduce((s, a) => s + falta(a), 0);
