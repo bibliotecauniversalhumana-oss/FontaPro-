@@ -91,3 +91,8 @@ document.addEventListener('submit', e => {
   alert($('licEstado').textContent);
 }, true);
 pintarLicencia();
+
+// El enlace rellena el pago; quien paga lo revisa y confirma en su cartera
+const enlaceTrust = () => 'https://link.trustwallet.com/send?asset=c195_tTR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t&address=' + PAGO.usdt + '&amount=' + $('licPlan').value;
+$('pagarTrust').onclick = () => { location.href = enlaceTrust(); };
+$('pagarQva').onclick = () => { location.href = PAGO.qvapay; };
