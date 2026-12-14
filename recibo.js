@@ -61,8 +61,7 @@ async function crearRecibo(a, c) {
     ...(a.recibo ? [t('Recibo n.º ') + a.recibo] : []), t("Fecha: ") + a.fecha.split('-').reverse().join('/'), t("Cliente: ") + c.nombre,
     t("Trabajo: ") + a.descripcion, '', t("Mano de obra: ") + dinero(numero(a.manoObra), a.moneda),
     ...(a.materiales || []).map(m => m.cantidad + ' x ' + m.nombre + ': ' + dinero(m.cantidad * m.precio, a.moneda)),
-    '', ...textoImpuestos(a), t("TOTAL: ") + dinero(calcular(a), a.moneda), t("Pagado: ") + dinero(pagado(a), a.moneda),
-    t("Falta: ") + dinero(falta(a), a.moneda),
+    '', ...textoImpuestos(a), t("TOTAL: ") + dinero(calcular(a), a.moneda), ...(sinDeuda(a) ? [] : [t("Pagado: ") + dinero(pagado(a), a.moneda), t("Falta: ") + dinero(falta(a), a.moneda)]),
     ...(a.garantia ? [t("Garantía hasta: ") + a.garantia.split('-').reverse().join('/')] : [])];
 
   const lienzo = document.createElement('canvas');
@@ -87,7 +86,7 @@ async function crearRecibo(a, c) {
   g.fillRect(0, 0, 720, 100);
   g.fillStyle = '#fff';
   g.font = 'bold 40px sans-serif';
-  g.fillText(t("Recibo de trabajo"), 30, 64);
+  g.fillText(t(a.estado === 'Presupuesto' ? 'Presupuesto' : 'Recibo de trabajo'), 30, 64);
   g.fillStyle = '#142322';
   g.font = '30px sans-serif';
   let y = 160;

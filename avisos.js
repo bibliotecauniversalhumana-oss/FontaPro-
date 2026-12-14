@@ -142,19 +142,20 @@ $('manoObra').oninput = $('moneda').onchange = pintarMateriales;
 
 function enviarWhatsApp(a, c) {
   const tel = internacional(c.telefono);
-  const texto = ['FontaPro', t("Cliente: ") + c.nombre, t("Trabajo: ") + a.descripcion,
+  const texto = ['FontaPro', ...(a.estado === 'Presupuesto' ? [t('Presupuesto')] : []), t("Cliente: ") + c.nombre, t("Trabajo: ") + a.descripcion,
     t("Fecha: ") + a.fecha.split('-').reverse().join('/'),
     t("Mano de obra: ") + dinero(numero(a.manoObra), a.moneda),
     ...(a.materiales || []).map(m => m.cantidad + ' x ' + m.nombre + ': ' + dinero(m.cantidad * m.precio, a.moneda)),
     ...textoImpuestos(a),
     t("TOTAL: ") + dinero(calcular(a), a.moneda),
-    t("Pagado: ") + dinero(pagado(a), a.moneda),
-    t("Falta: ") + dinero(falta(a), a.moneda),
+    ...(sinDeuda(a) ? [] : [t("Pagado: ") + dinero(pagado(a), a.moneda),
+    t("Falta: ") + dinero(falta(a), a.moneda)]),
     t("Documento de trabajo. No sustituye a la factura legal.")].join('\n');
   location.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto);
 }
 
-const ORDEN = ['Pendiente', 'En curso', 'Terminado', 'Cobrado'];
+const ORDEN = ['Presupuesto', 'Pendiente', 'En curso', 'Terminado', 'Cobrado'];
+const sinDeuda = a => a.estado === 'Presupuesto' && !(a.pagos || []).length;
 
 async function mostrarAvisos() {
   const clientes = await leer('clientes');
@@ -176,9 +177,15 @@ async function mostrarAvisos() {
       crear('strong', c.nombre),
       crear('p', a.descripcion),
       crear('p', a.fecha.split('-').reverse().join('/') + ' - ' + t(a.estado) +
-        (ORDEN.indexOf(a.estado) < 2 && a.fecha <= hoy() ? (a.fecha < hoy() ? t(" - ATRASADO") : t(" - HOY")) : '')),
+        (['Pendiente', 'En curso'].includes(a.estado) && a.fecha <= hoy() ? (a.fecha < hoy() ? t(" - ATRASADO") : t(" - HOY")) : '')),
       crear('p', t("Total: ") + dinero(calcular(a), a.moneda)),
-      crear('p', t("Pagado: ") + dinero(pagado(a), a.moneda) + t(". Falta: ") + dinero(falta(a), a.moneda)),
+      crear('p', sinDeuda(a) ? '' : t("Pagado: ") + dinero(pagado(a), a.moneda) + t(". Falta: ") + dinero(falta(a), a.moneda)),
+      ...(a.estado === 'Presupuesto' ? [crear('button', t('Aprobado'), async () => {
+        if (!confirm(t('¿El cliente aprobó el presupuesto?'))) return;
+        await guardar('avisos', { ...a, estado: 'Pendiente' });
+        limpiarAviso();
+        mostrarAvisos();
+      })] : []),
       crear('p', a.fotos && Object.keys(a.fotos).length ? t("Fotos: ") + Object.keys(a.fotos).length + t(" (toca Editar para verlas)") : ''),
       crear('p', a.garantia ? (a.garantia >= hoy() ? t("En garantía hasta ") : t("Garantía vencida el ")) + fechaCorta(a.garantia) : ''),
       crear('button', t("Recibo"), () => crearRecibo(a, c).catch(() => avisar('No se pudo crear el recibo.'))),
