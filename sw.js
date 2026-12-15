@@ -1,5 +1,5 @@
 // Cambia el número (v2, v3...) cada vez que edites algún archivo
-const CACHE = 'fontapro-v19';
+const CACHE = 'fontapro-v20';
 const ARCHIVOS = ['./', './index.html', './styles.css', './db.js', './idioma.js', './licencia.js', './app.js', './avisos.js', './precios.js', './recibo.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 

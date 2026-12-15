@@ -29,7 +29,6 @@ function tarjeta(c) {
     crear('button', t("Editar"), () => {
       ['id', 'nombre', 'telefono', 'direccion'].forEach(k => $(k).value = c[k]);
       $('tituloForm').textContent = t("Editar cliente");
-      $('cancelar').hidden = false;
       scrollTo(0, 0);
     }),
     crear('button', t("Borrar"), async () => {
@@ -47,7 +46,6 @@ function limpiar() {
   $('formulario').reset();
   $('id').value = '';
   $('tituloForm').textContent = t("Nuevo cliente");
-  $('cancelar').hidden = true;
 }
 
 $('formulario').onsubmit = async e => {
@@ -69,7 +67,7 @@ $('formulario').onsubmit = async e => {
   }
 };
 
-$('cancelar').onclick = limpiar;
+$('cancelar').onclick = () => { limpiar(); ver('avisos'); scrollTo(0, 0); };
 $('buscar').oninput = mostrarClientes;
 
 $('exportar').onclick = async () => {
