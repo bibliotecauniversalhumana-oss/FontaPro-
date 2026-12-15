@@ -92,6 +92,19 @@ function pintarRevisiones(avisos, clientes) {
   if (!lista.length) $('revisiones').append(crear('li', t("No hay revisiones para estos días.")));
 }
 
+// Trabajos aprobados y sin terminar de los próximos 7 días
+function pintarSemana(avisos, clientes) {
+  $('semana').replaceChildren(...[0, 1, 2, 3, 4, 5, 6].map(n => {
+    const fecha = new Date(Date.parse(hoy()) + n * 86400000).toISOString().slice(0, 10);
+    const li = document.createElement('li');
+    li.append(crear('strong', new Date(fecha + 'T12:00:00').toLocaleDateString(IDIOMA, { weekday: 'long', day: 'numeric', month: 'short' })));
+    const delDia = avisos.filter(a => a.fecha === fecha && (a.estado === 'Pendiente' || a.estado === 'En curso'));
+    delDia.forEach(a => li.append(crear('p', (clientes.find(c => c.id === a.clienteId) || { nombre: '?' }).nombre + ': ' + a.descripcion)));
+    if (!delDia.length) li.append(crear('p', t('Libre')));
+    return li;
+  }));
+}
+
 function pintarResumen(avisos) {
   const mes = hoy().slice(0, 7);
   $('resumen').replaceChildren(...['USD', 'EUR', 'CAD', 'BRL'].map(moneda => {
@@ -169,6 +182,7 @@ async function mostrarAvisos() {
     ORDEN.indexOf(a.estado) - ORDEN.indexOf(b.estado) || a.fecha.localeCompare(b.fecha));
   pintarResumen(avisos);
   pintarRevisiones(avisos, clientes);
+  pintarSemana(avisos, clientes);
 
   $('listaAvisos').replaceChildren(...avisos.map(a => {
     const c = clientes.find(x => x.id === a.clienteId) || { nombre: t("Cliente desconocido") };
