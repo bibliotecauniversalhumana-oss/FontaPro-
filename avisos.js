@@ -164,8 +164,15 @@ function enviarWhatsApp(a, c) {
     t("TOTAL: ") + dinero(calcular(a), a.moneda),
     ...(sinDeuda(a) ? [] : [t("Pagado: ") + dinero(pagado(a), a.moneda),
     t("Falta: ") + dinero(falta(a), a.moneda)]),
+    ...(ajuste('fontapro-enlace') && !sinDeuda(a) && falta(a) > 0 ? [t('Pagar: ') + ajuste('fontapro-enlace')] : []),
     t("Documento de trabajo. No sustituye a la factura legal.")].join('\n');
   location.href = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto);
+}
+
+function cobrar(a, c) {
+  const texto = [t('Recordatorio de pago'), t('Cliente: ') + c.nombre, t('Trabajo: ') + a.descripcion, t('Falta: ') + dinero(falta(a), a.moneda),
+    ...(ajuste('fontapro-enlace') ? [t('Pagar: ') + ajuste('fontapro-enlace')] : [])].join('\n');
+  location.href = 'https://wa.me/' + internacional(c.telefono) + '?text=' + encodeURIComponent(texto);
 }
 
 const ORDEN = ['Presupuesto', 'Pendiente', 'En curso', 'Terminado', 'Cobrado'];
@@ -184,6 +191,7 @@ async function mostrarAvisos() {
   pintarResumen(avisos);
   pintarRevisiones(avisos, clientes);
   pintarSemana(avisos, clientes);
+  $('guia').hidden = avisos.length > 0 || ajuste('fontapro-guia') === '1';
 
   $('listaAvisos').replaceChildren(...avisos.map(a => {
     const c = clientes.find(x => x.id === a.clienteId) || { nombre: t("Cliente desconocido") };
@@ -206,6 +214,19 @@ async function mostrarAvisos() {
       crear('button', t("Recibo"), () => crearRecibo(a, c).catch(() => avisar('No se pudo crear el recibo.'))),
       crear('button', t("Consultar IA"), () => consultarIA(a.descripcion)),
       crear('button', 'WhatsApp', () => enviarWhatsApp(a, c)),
+      ...(a.estado === 'Terminado' && falta(a) > 0 ? [crear('button', t('Cobrar'), () => cobrar(a, c))] : []),
+      crear('button', t('Repetir'), () => {
+        limpiarAviso();
+        $('avisoCliente').value = a.clienteId;
+        $('descripcion').value = a.descripcion;
+        $('moneda').value = a.moneda || 'USD';
+        $('manoObra').value = a.manoObra || '';
+        materiales = (a.materiales || []).map(m => ({ ...m }));
+        impuestosAviso = a.impuestos || [];
+        $('conImpuestos').checked = impuestosAviso.length > 0;
+        pintarMateriales();
+        abrirForm(true);
+      }),
       crear('button', t("Editar"), () => {
         $('avisoId').value = a.id;
         $('avisoCliente').value = a.clienteId;
@@ -331,3 +352,5 @@ $('verClientes').onclick = () => ver('clientes');
 
 limpiarAviso();
 mostrarAvisos();
+
+$('guiaOk').onclick = () => { try { localStorage.setItem('fontapro-guia', '1'); } catch (e) {} $('guia').hidden = true; };

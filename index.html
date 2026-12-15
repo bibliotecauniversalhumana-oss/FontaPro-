@@ -62,6 +62,14 @@
         <button type="button" id="cancelarAviso">Volver sin guardar</button>
       </form>
       <div id="panel">
+      <div id="guia" hidden style="background:#e3f0ee;padding:12px;margin-top:12px">
+        <strong>Primeros pasos</strong>
+        <p>1. Toca Clientes y guarda tu primer cliente.</p>
+        <p>2. Toca Nuevo aviso: elige Presupuesto o Pendiente.</p>
+        <p>3. Añade mano de obra y materiales.</p>
+        <p>4. Envía el presupuesto o el recibo por WhatsApp.</p>
+        <button type="button" id="guiaOk">Entendido</button>
+      </div>
       <h2>Próximos 7 días</h2>
       <ul id="semana"></ul>
       <h2>Revisiones por hacer</h2>
@@ -93,11 +101,14 @@
     <div id="ajustesPanel">
     <h2>Copia de seguridad</h2>
     <button id="misDatos">Mis datos para el recibo</button>
+    <button id="compartirCopia">Compartir copia</button>
     <button id="exportar">Exportar copia</button>
     <label>Importar copia <input type="file" id="importar" accept=".json,application/json"></label>
     <h2>Ajustes</h2>
     <label>Idioma <select id="idioma"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option><option value="pt-BR">Português (Brasil)</option><option value="pt-PT">Português (Portugal)</option><option value="it">Italiano</option></select></label>
     <label>Prefijo de país para WhatsApp (ej. 34, 44, 1) <input id="prefijo" inputmode="numeric"></label>
+    <label>Mi enlace de pago (Stripe, PayPal, QvaPay…) <input id="enlace" type="url" inputmode="url"></label>
+    <label>Mi logo <input type="file" id="logo" accept="image/*"></label>
     <label>Número fiscal (GST/HST, QST o IVA) <input id="registro"></label>
     <label>Impuesto 1: nombre <input id="imp1n" placeholder="GST"></label>
     <label>Impuesto 1: % <input id="imp1p" inputmode="decimal"></label>

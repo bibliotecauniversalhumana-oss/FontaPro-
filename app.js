@@ -26,6 +26,16 @@ function tarjeta(c) {
     li.append(a);
   }
   li.append(
+    crear('button', t("Nuevo aviso"), () => { ver('avisos'); limpiarAviso(); $('avisoCliente').value = c.id; abrirForm(true); }),
+    crear('button', t("Historial"), async () => {
+      const abierta = li.querySelector('.hist');
+      if (abierta) return abierta.remove();
+      const lista = (await leer('avisos')).filter(a => a.clienteId === c.id).sort((a, b) => b.fecha.localeCompare(a.fecha));
+      const d = document.createElement('div');
+      d.className = 'hist';
+      d.append(...(lista.length ? lista.map(a => crear('p', fechaCorta(a.fecha) + ' - ' + a.descripcion + ' - ' + t(a.estado) + ' - ' + dinero(calcular(a), a.moneda))) : [crear('p', t('Sin trabajos.'))]));
+      li.append(d);
+    }),
     crear('button', t("Editar"), () => {
       ['id', 'nombre', 'telefono', 'direccion'].forEach(k => $(k).value = c[k]);
       $('tituloForm').textContent = t("Editar cliente");
@@ -70,9 +80,11 @@ $('formulario').onsubmit = async e => {
 $('cancelar').onclick = () => { limpiar(); ver('avisos'); scrollTo(0, 0); };
 $('buscar').oninput = mostrarClientes;
 
+const crearCopia = async () => JSON.stringify({ app: 'FontaPro', clientes: await leer('clientes'), avisos: await leer('avisos'), precios: leerPrecios(),
+    ajustes: Object.fromEntries([...CAMPOS.map(c => 'fontapro-' + c), 'fontapro-yo', 'fontapro-logo'].map(k => [k, ajuste(k)])) });
+
 $('exportar').onclick = async () => {
-  const datos = JSON.stringify({ app: 'FontaPro', clientes: await leer('clientes'), avisos: await leer('avisos'), precios: leerPrecios(),
-    ajustes: Object.fromEntries([...CAMPOS.map(c => 'fontapro-' + c), 'fontapro-yo'].map(k => [k, ajuste(k)])) });
+  const datos = await crearCopia();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([datos], { type: 'application/json' }));
   a.download = 'fontapro-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -80,6 +92,32 @@ $('exportar').onclick = async () => {
   try { localStorage.setItem('fontapro-copia', Date.now()); } catch (e) {}
   $('recordar').hidden = true;
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+$('compartirCopia').onclick = async () => {
+  const archivo = new File([await crearCopia()], 'fontapro-' + new Date().toISOString().slice(0, 10) + '.json', { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo] }); try { localStorage.setItem('fontapro-copia', Date.now()); } catch (e) {} $('recordar').hidden = true; return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  $('exportar').click();
+};
+
+$('logo').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const img = new Image();
+    img.src = URL.createObjectURL(f);
+    await img.decode();
+    const k = Math.min(1, 240 / Math.max(img.width, img.height));
+    const l = document.createElement('canvas');
+    l.width = Math.round(img.width * k); l.height = Math.round(img.height * k);
+    l.getContext('2d').drawImage(img, 0, 0, l.width, l.height);
+    localStorage.setItem('fontapro-logo', l.toDataURL('image/png'));
+    avisar(t('Logo guardado.'));
+  } catch (err) { avisar(t('No se pudo leer esa foto.')); }
+  e.target.value = '';
 };
 
 $('importar').onchange = async e => {

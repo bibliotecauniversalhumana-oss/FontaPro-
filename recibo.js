@@ -62,6 +62,7 @@ async function crearRecibo(a, c) {
     t("Trabajo: ") + a.descripcion, '', t("Mano de obra: ") + dinero(numero(a.manoObra), a.moneda),
     ...(a.materiales || []).map(m => m.cantidad + ' x ' + m.nombre + ': ' + dinero(m.cantidad * m.precio, a.moneda)),
     '', ...textoImpuestos(a), t("TOTAL: ") + dinero(calcular(a), a.moneda), ...(sinDeuda(a) ? [] : [t("Pagado: ") + dinero(pagado(a), a.moneda), t("Falta: ") + dinero(falta(a), a.moneda)]),
+    ...(ajuste('fontapro-enlace') && !sinDeuda(a) && falta(a) > 0 ? [t('Pagar: ') + ajuste('fontapro-enlace')] : []),
     ...(a.garantia ? [t("Garantía hasta: ") + a.garantia.split('-').reverse().join('/')] : [])];
 
   const lienzo = document.createElement('canvas');
@@ -87,6 +88,18 @@ async function crearRecibo(a, c) {
   g.fillStyle = '#fff';
   g.font = 'bold 40px sans-serif';
   g.fillText(t(a.estado === 'Presupuesto' ? 'Presupuesto' : 'Recibo de trabajo'), 30, 64);
+  if (ajuste('fontapro-logo')) {
+    try {
+      const logo = new Image();
+      logo.src = ajuste('fontapro-logo');
+      await logo.decode();
+      const k = Math.min(80 / logo.height, 160 / logo.width);
+      g.fillStyle = '#fff';
+      g.fillRect(710 - logo.width * k - 10, 6, logo.width * k + 10, 88);
+      g.drawImage(logo, 705 - logo.width * k, 10, logo.width * k, logo.height * k);
+      g.fillStyle = '#142322';
+    } catch (e) {}
+  }
   g.fillStyle = '#142322';
   g.font = '30px sans-serif';
   let y = 160;
