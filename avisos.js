@@ -318,7 +318,7 @@ async function guardarAviso() {
     avisar(t('No se pudo guardar el aviso.'));
   }
 }
-$('cancelarAviso').onclick = limpiarAviso;
+$('cancelarAviso').onclick = $('volverArriba').onclick = limpiarAviso;
 
 function ver(seccion) {
   $('avisos').hidden = seccion !== 'avisos';
