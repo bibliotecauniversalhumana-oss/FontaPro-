@@ -89,6 +89,7 @@
 
     </section>
 
+    <div id="ajustesPanel">
     <h2>Copia de seguridad</h2>
     <button id="misDatos">Mis datos para el recibo</button>
     <button id="exportar">Exportar copia</button>
@@ -104,12 +105,13 @@
     <h2>Suscripción</h2>
     <p id="licEstado"></p>
     <p id="licPago" style="white-space:pre-line;word-break:break-all"></p>
-    <label>Plan <select id="licPlan"><option value="3">1 mes / month / mois / mês / mese: 3</option><option value="30">12 meses / months / mois / mesi: 30</option></select></label>
+    <label>Plan <select id="licPlan"><option value="3">1 mes: 3</option><option value="30">12 meses: 30</option></select></label>
     <button type="button" id="pagarTrust" class="principal">Trust Wallet (USDT)</button>
     <button type="button" id="pagarQva" class="principal">QvaPay (USD)</button>
     <button type="button" id="licEnviar">Pedir activación</button>
     <label>Código de activación <input id="licCodigo"></label>
     <button type="button" id="licActivar">Activar</button>
+    </div>
     <p id="mensaje" role="status"></p>
   </main>
   <script src="idioma.js"></script>

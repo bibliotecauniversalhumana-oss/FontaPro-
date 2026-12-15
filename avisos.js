@@ -94,15 +94,16 @@ function pintarRevisiones(avisos, clientes) {
 
 // Trabajos aprobados y sin terminar de los próximos 7 días
 function pintarSemana(avisos, clientes) {
-  $('semana').replaceChildren(...[0, 1, 2, 3, 4, 5, 6].map(n => {
-    const fecha = new Date(Date.parse(hoy()) + n * 86400000).toISOString().slice(0, 10);
+  const dias = [0, 1, 2, 3, 4, 5, 6].map(n => new Date(Date.parse(hoy()) + n * 86400000).toISOString().slice(0, 10));
+  const nombre = (f, largo) => new Date(f + 'T12:00:00').toLocaleDateString(IDIOMA, largo ? { weekday: 'long', day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric' });
+  const ocupados = dias.map(f => [f, avisos.filter(a => a.fecha === f && (a.estado === 'Pendiente' || a.estado === 'En curso'))]).filter(([, l]) => l.length);
+  const libres = dias.filter(f => !ocupados.some(([o]) => o === f));
+  $('semana').replaceChildren(...ocupados.map(([f, lista]) => {
     const li = document.createElement('li');
-    li.append(crear('strong', new Date(fecha + 'T12:00:00').toLocaleDateString(IDIOMA, { weekday: 'long', day: 'numeric', month: 'short' })));
-    const delDia = avisos.filter(a => a.fecha === fecha && (a.estado === 'Pendiente' || a.estado === 'En curso'));
-    delDia.forEach(a => li.append(crear('p', (clientes.find(c => c.id === a.clienteId) || { nombre: '?' }).nombre + ': ' + a.descripcion)));
-    if (!delDia.length) li.append(crear('p', t('Libre')));
+    li.append(crear('strong', nombre(f, true)));
+    lista.forEach(a => li.append(crear('p', (clientes.find(c => c.id === a.clienteId) || { nombre: '?' }).nombre + ': ' + a.descripcion)));
     return li;
-  }));
+  }), ...(libres.length ? [crear('li', t('Libre') + ': ' + libres.map(f => nombre(f, false)).join(', '))] : []));
 }
 
 function pintarResumen(avisos) {
@@ -244,7 +245,7 @@ async function mostrarAvisos() {
 
 function abrirForm(abierto) {
   $('formAviso').hidden = !abierto;
-  $('panel').hidden = $('abrirAviso').hidden = abierto;
+  $('panel').hidden = $('abrirAviso').hidden = $('ajustesPanel').hidden = abierto;
   scrollTo(0, 0);
 }
 $('abrirAviso').onclick = () => { limpiarAviso(); abrirForm(true); };
